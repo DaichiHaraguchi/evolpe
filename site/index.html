@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVOLPE — 育てて、進化するプレゼン</title>
+<meta name="description" content="EVOLPE は、使う人が AI と一緒に育てていくプレゼンテーションツールです。本体は最低限。要る部品・テーマ・機能は、そのつど足していけます。">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap">
+<meta property="og:title" content="EVOLPE — 育てて、進化するプレゼン">
+<meta property="og:description" content="使う人が AI と一緒に育てていくプレゼンテーションツール(ベータ版・無料)">
+<style>
+  /* ---- 色(ライト / ダーク) ---- */
+  :root {
+    --bg: #f8f8f4; --panel: #ffffff; --ink: #231815; --muted: #6a675f; --line: #e3e1d8;
+    --leaf: #3f8f5a; --leaf-soft: #e6f2e9; --leaf-ink: #ffffff; --shadow: 0 1px 2px rgba(35,24,21,.06), 0 8px 24px rgba(35,24,21,.06);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14140f; --panel: #1d1d17; --ink: #ecebe4; --muted: #a3a197; --line: #34332b;
+      --leaf: #6cc28a; --leaf-soft: #1f3326; --leaf-ink: #10170f; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14140f; --panel: #1d1d17; --ink: #ecebe4; --muted: #a3a197; --line: #34332b;
+    --leaf: #6cc28a; --leaf-soft: #1f3326; --leaf-ink: #10170f; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.75;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+
+  /* ロゴ: 文字(logo-text.svg)は文字の色、芽の P(logo-sprout.svg)は緑。2枚を重ねて塗る */
+  .logo { display: inline-block; position: relative; aspect-ratio: 337.38 / 60.82; }
+  .logo::before, .logo::after { content: ""; position: absolute; inset: 0; }
+  .logo::before { background: currentColor; -webkit-mask: url(logo-text.svg) no-repeat center / contain; mask: url(logo-text.svg) no-repeat center / contain; }
+  .logo::after { background: var(--leaf); -webkit-mask: url(logo-sprout.svg) no-repeat center / contain; mask: url(logo-sprout.svg) no-repeat center / contain; }
+
+  /* ---- 上のバー ---- */
+  header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+  header .logo { height: 16px; }
+  header nav { margin-left: auto; display: flex; gap: 22px; font-size: 14px; }
+  header nav a { text-decoration: none; color: var(--muted); }
+  header nav a:hover { color: var(--ink); }
+  @media (max-width: 640px) { header nav a:not(.keep) { display: none; } }
+
+  /* ---- ボタン ---- */
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 700;
+    text-decoration: none; border: 1px solid var(--line); background: var(--panel); font-size: 15px; transition: transform .15s, box-shadow .15s; }
+  .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+  .btn.primary { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); }
+  .btn small { font-weight: 400; opacity: .8; }
+
+  /* ---- 最初の画面 ---- */
+  .hero { padding: 40px 0 56px; text-align: center; }
+  .hero .badge { margin-bottom: 16px; }
+  /* タイトルのアニメーションだけを、幅いっぱいの帯にして区切る */
+  .hero-visual { text-align: center; border-bottom: 1px solid var(--line); padding: clamp(40px, 8vw, 96px) 0;
+    background: radial-gradient(120% 100% at 50% 0%, var(--leaf-soft) 0%, transparent 75%), var(--panel); }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--leaf);
+    background: var(--leaf-soft); padding: 4px 12px; border-radius: 999px; }
+  .hero-visual h1 { font-size: clamp(28px, 5vw, 48px); line-height: 1.35; margin: 20px 0 0; letter-spacing: .02em; }
+
+  /* タイトルのアニメーション: EVOLVE + PRESENTATION → EVOLPE のロゴ(1800×300 で作り、幅に合わせて縮める) */
+  .title-anim { position: relative; width: 100%; max-width: 1000px; aspect-ratio: 1800 / 300; margin: 0 auto; cursor: pointer; }
+  .ta-stage { position: absolute; left: 0; top: 0; width: 1800px; height: 300px; transform-origin: 0 0; }
+  .ta-line { position: absolute; left: 0; right: 0; top: 60%; transform: translateY(-50%); visibility: hidden;
+    display: flex; justify-content: center; align-items: flex-end; white-space: nowrap;
+    font: 700 112px/1 "Montserrat", "Gotham", "Helvetica Neue", Arial, sans-serif; }
+  .ta-line span { display: inline-block; overflow: hidden; }
+  .ta-line .op { color: var(--muted); font-weight: 400; }
+  .ta-line .sp { width: .32em; }
+  .ta-line .word { position: relative; overflow: visible; }
+  .ta-line .rt { position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: 18px; overflow: visible;
+    font: 500 38px/1 "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
+    letter-spacing: .14em; color: var(--muted); text-align: center; }
+  .ta-logo { position: absolute; left: 50%; top: 60%; height: 132px; transform: translate(-50%, -50%); }
+  .ta-logo .letters path { fill: var(--ink); }
+  .ta-logo .sprout path { fill: var(--leaf); }
+  /* アニメーションが始まるまでは隠す(JS が付ける) */
+  .ta-pending .title-anim, .ta-pending h1 { opacity: 0; }
+  .hero-visual h1 em { font-style: normal; color: var(--leaf); }
+  .hero p.lead { font-size: clamp(15px, 2.2vw, 18px); color: var(--muted); max-width: 620px; margin: 0 auto 32px; }
+  .hero .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .hero .note { font-size: 13px; color: var(--muted); margin-top: 14px; }
+
+  /* 紹介動画(video/ で作って、site/media/ に写す) */
+  .shot { margin: 56px auto 0; max-width: 920px; aspect-ratio: 16 / 9; border-radius: 16px; border: 1px solid var(--line);
+    background: var(--panel); box-shadow: var(--shadow); overflow: hidden; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+  .shot img, .shot video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* ---- 見出しの付いたまとまり ---- */
+  section { padding: 72px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  .eyebrow { font-size: 13px; font-weight: 700; color: var(--leaf); letter-spacing: .1em; }
+  h2 { font-size: clamp(24px, 3.6vw, 34px); line-height: 1.45; margin: 8px 0 14px; }
+  .sub { color: var(--muted); max-width: 680px; margin: 0 0 40px; }
+
+  /* 育て方の3つの段階 */
+  /* ---- 3つの特長(特長ごとに、画面のカードを並べる) ---- */
+  .group + .group { margin-top: 56px; }
+  .ghead { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 6px 16px; margin-bottom: 20px; }
+  .ghead .num { font: 700 14px/1 "Montserrat", "Helvetica Neue", Arial, sans-serif; letter-spacing: .14em; color: var(--leaf); }
+  .ghead .ic { width: 48px; height: 48px; border-radius: 14px; background: var(--leaf-soft); color: var(--leaf); display: grid; place-items: center; }
+  .ghead .ic svg { width: 26px; height: 26px; }
+  .ghead h3 { font-size: 22px; line-height: 1.4; margin: 0; }
+  .ghead .en { font: 700 12px/1 "Montserrat", "Helvetica Neue", Arial, sans-serif; letter-spacing: .12em; color: var(--muted); }
+  .ghead p { grid-column: 3; margin: 0; color: var(--muted); }
+
+  /* 特長 */
+  .h2-link { font-size: 16px; font-weight: 600; color: var(--leaf); text-decoration: none; margin-left: 6px; }
+  .h2-link:hover { text-decoration: underline; }
+  .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 32px; }
+  @media (max-width: 700px) { .features { grid-template-columns: 1fr; } }
+  .feature img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: left top;
+    border-radius: 12px; border: 1px solid var(--line); background: var(--bg); }
+  .feature h3 { font-size: 16px; font-weight: 600; line-height: 1.6; margin: 14px 2px 0; }
+
+  /* ダウンロード */
+  .dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 760px) { .dl { grid-template-columns: 1fr; } }
+  .dl a { display: block; text-decoration: none; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px;
+    transition: border-color .15s, transform .15s; }
+  .dl a:hover { border-color: var(--leaf); transform: translateY(-2px); }
+  .dl a.mine { border-color: var(--leaf); box-shadow: 0 0 0 3px var(--leaf-soft); }
+  .dl b { display: block; font-size: 17px; }
+  .dl span { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .dl .get { display: inline-block; margin-top: 14px; color: var(--leaf); font-weight: 700; font-size: 14px; }
+  .mine-tag { display: none; font-size: 11px; font-weight: 700; color: var(--leaf); margin-left: 6px; }
+  .dl a.mine .mine-tag { display: inline; }
+
+  .beta-note { margin: -28px 0 28px; font-size: 13.5px; color: var(--muted); }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  @media (max-width: 760px) { .notes { grid-template-columns: 1fr; } }
+  .notes div { border: 1px dashed var(--line); border-radius: 14px; padding: 18px 20px; font-size: 14px; color: var(--muted); }
+  .notes b { color: var(--ink); }
+  .need { margin-top: 24px; background: var(--leaf-soft); border-radius: 14px; padding: 18px 20px; font-size: 14.5px; }
+
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; overflow-x: auto; font-size: 14px; line-height: 1.6; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+  .license { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 760px) { .license { grid-template-columns: 1fr; } }
+  .license div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; font-size: 14.5px; }
+  .license b { display: block; margin-bottom: 4px; }
+
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--muted); font-size: 13px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+  footer .logo { height: 12px; color: var(--ink); }
+  footer nav { display: flex; gap: 18px; margin-left: auto; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="#" aria-label="EVOLPE"><span class="logo" role="img" aria-label="EVOLPE"></span></a>
+    <nav>
+      <a href="#features">特長</a>
+      <a href="guide.html">使い方</a>
+      <a href="#download" class="keep">ダウンロード</a>
+      <a data-repo="" href="#" class="keep">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero-visual">
+    <div class="wrap">
+      <div class="title-anim" role="img" aria-label="EVOLVE(育成・進化)+ PRESENTATION(プレゼンテーション)= EVOLPE" title="クリックでもう一度">
+        <div class="ta-stage"><div class="ta-line"></div><svg class="ta-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 337.38 60.82" aria-hidden="true"><g class="letters"><path d="M0,1.01h43.6v9.24H10.33v15.29h29.48v9.32H10.33v15.71h33.68v9.24H0V1.01Z"/><path d="M51.24,1.01h11.42l17.72,45.19L98.03,1.01h11.17l-24.36,59.22h-9.24L51.24,1.01Z"/><path d="M111.33,30.58v-.17c0-16.55,12.77-30.41,30.83-30.41s30.66,13.69,30.66,30.24v.17c0,16.55-12.77,30.41-30.83,30.41s-30.66-13.69-30.66-30.24ZM161.99,30.58v-.17c0-11.42-8.32-20.83-19.99-20.83s-19.82,9.24-19.82,20.66v.17c0,11.42,8.32,20.83,19.99,20.83s19.82-9.24,19.82-20.66Z"/><path d="M185.34,1.01h10.33v49.39h30.91v9.41h-41.24V1.01Z"/><path d="M293.36,1.01h43.6v9.24h-33.26v15.29h29.48v9.32h-29.48v15.71h33.68v9.24h-44.02V1.01Z"/></g><g class="sprout"><path d="M268.23,16.34c-.37,1.38-13,6.04-22.1,18.38-2.11,2.86-3.06,5.15-3.77,6.78-1.22,2.79-1.22,2.93-2.07,5.32s-3.11,8.64-3.05,13.02c2.83,0,7.47-.04,10.31-.04.12-2.09-.07-4.51.01-7.58.06-2.41-.3-5.83.89-11,2.12-9.24,19.97-20.07,19.78-24.88Z"/><path d="M237.48.81c9.65-.02,19.38.19,29.07.28,1.54.01,3.92.58,5.8,1.43,1.7.77,2.56,1.19,4.22,2.86-1.5,1.78-2.99,2.6-5.37,3.51-2.62,1.01-7.01,1.55-11.1,2.21-6.52,1.05-11.79,7.37-13.53,13.62-1.24,4.45-1.02,8.52-2.97,10.95-1.81,2.24-2.57,3.16-3.55,4.04-.54.49-2.36,1.11-2.61,1.33"/><path d="M276.57,5.37c1.27.42,4.91,6.56,5.94,12.28s-.57,10.63-3.37,15.03c-2.08,3.26-4.2,3.84-6.43,5.18-.99.59-3.69,1.89-6.89,2.42-1.36.23-5.73.66-7.75.86-2.17.22-7.12-.03-10.96-.16.04-3.23.56-2.58.59-5.81,1.84-.11,6.41.35,9.07-.08,4.84-.78,6.04-.52,10.45-4.15,4.11-4.39,5.29-6.17,7.39-14.36,1.82-7.09,1.45-10.39,1.95-11.22Z"/></g></svg></div>
+      </div>
+      <h1><em>あなたが育てる</em><br>プレゼンテーションツール</h1>
+    </div>
+  </section>
+
+  <div class="hero wrap">
+    <span class="badge">ベータ版・無料</span>
+    <p class="lead">あなたが使う機能を AI に頼んで追加していくことで、<br>あなた好みのツールへ成長します。</p>
+    <div class="cta">
+      <a class="btn primary" href="#download">ダウンロード <small>Mac / Windows</small></a>
+      <a class="btn" data-repo="" href="#">ソースを見る</a>
+    </div>
+    <p class="note">AI には、あなたの Claude Code を使います。</p>
+    <div class="shot"><video id="promo" src="media/evolpe-promo.mp4" poster="media/evolpe-promo.jpg" autoplay muted loop playsinline controls preload="metadata" aria-label="EVOLPE の紹介動画(約1分・音なし)"></video></div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <span class="eyebrow">FEATURES</span>
+      <h2>EVOLPE の3つの特長 <a class="h2-link" href="guide.html">(使い方)</a></h2>
+      <div class="group">
+        <div class="ghead">
+          <span class="num">01</span>
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-8"/><path d="M12 12c0-4 3-7 8-7 0 5-3 7-8 7Z"/><path d="M12 14c0-3-2-5-6-5 0 4 2 5 6 5Z"/></svg></div>
+          <div><h3>育てる</h3><span class="en">GROW</span></div>
+          <p>欲しい機能を AI に頼んで、あなた好みに</p>
+        </div>
+        <div class="features">
+          <div class="feature">
+            <img src="media/feature-ai-parts.jpg" alt="部品作成支援に「落ち着いた緑と明朝体のテーマを作って」と頼み、テーマが当たった画面" loading="lazy">
+            <h3>欲しい機能を AI が作って足す</h3>
+          </div>
+          <div class="feature">
+            <img src="media/feature-safe.jpg" alt="拡張のスイッチが「オン」になった画面" loading="lazy">
+            <h3>追加した機能はスイッチ1つでオン・オフ</h3>
+          </div>
+          <div class="feature">
+            <img src="media/feature-share.jpg" alt="拡張の一覧。拡張ごとに「書き出す…」、下に「取り込む…」がある" loading="lazy">
+            <h3>育てた機能をファイルで人に渡せる</h3>
+          </div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="ghead">
+          <span class="num">02</span>
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></div>
+          <div><h3>AI がいつもそばに</h3><span class="en">AI ASSISTANT</span></div>
+          <p>画面を離れずに、その場で頼める</p>
+        </div>
+        <div class="features">
+          <div class="feature">
+            <img src="media/feature-ai-slides.jpg" alt="スライド作成支援に「EVOLPE の紹介スライドを3枚作って」と頼み、3枚できた画面" loading="lazy">
+            <h3>頼むだけで AI がスライドを作る</h3>
+          </div>
+          <div class="feature">
+            <img src="media/feature-edit.jpg" alt="スライドの上の文字を選び、塗り・線・文字・整列などの設定と、部品の一覧が出ている画面" loading="lazy">
+            <h3>自分の手でも自由に編集できる</h3>
+          </div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="ghead">
+          <span class="num">03</span>
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.5 12H12c2 0 3-1.5 3.6-3.6M12 12c2 0 3 1.5 3.6 3.6"/></svg></div>
+          <div><h3>分岐するプレゼン</h3><span class="en">BRANCH</span></div>
+          <p>聞き手に合わせて、進む道を選べる</p>
+        </div>
+        <div class="features">
+          <div class="feature">
+            <img src="media/feature-branch.jpg" alt="全体の画面。「3つの特長」から「育てる」と「AI」の2つの道に分かれ、「まとめ」で合流する" loading="lazy">
+            <h3>話の流れを分かれ道にして聞き手に合わせて進む</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <span class="eyebrow">DOWNLOAD</span>
+      <h2>ダウンロード(ベータ版)</h2>
+      <p class="sub">ダブルクリックで起動すると、お使いのブラウザで EVOLPE が開きます。</p>
+      <p class="beta-note">※ 動作を確かめているのは、Mac(Apple シリコン)だけです。Mac(Intel)と Windows は、まだ試していません。</p>
+      <div class="dl">
+        <a data-file="EVOLPE-mac-arm64.zip" data-os="mac" href="#"><b>Mac<span class="mine-tag">おすすめ</span></b><span>Apple シリコン(M1 以降)</span><span class="get">ダウンロード ↓</span></a>
+        <a data-file="EVOLPE-mac-x64.zip" href="#"><b>Mac</b><span>Intel プロセッサ</span><span class="get">ダウンロード ↓</span></a>
+        <a data-file="EVOLPE-win-x64.zip" data-os="win" href="#"><b>Windows<span class="mine-tag">おすすめ</span></b><span>64 ビット</span><span class="get">ダウンロード ↓</span></a>
+      </div>
+      <div class="notes">
+        <div><b>Mac で初めて開くとき</b><br>zip を開いて <code>EVOLPE.app</code> を「アプリケーション」に入れ、ダブルクリックします。「開けません」と出たら、「システム設定」→「プライバシーとセキュリティ」の下の方にある「このまま開く」を押してください。</div>
+        <div><b>Windows で初めて開くとき</b><br>zip を展開して、<code>EVOLPE</code> フォルダの中の <code>EVOLPE.vbs</code> をダブルクリックします。「Windows によって PC が保護されました」と出たら、「詳細情報」→「実行」を押してください。</div>
+      </div>
+      <div class="need"><b>AI を使うには:</b> <a href="https://code.claude.com/docs/en/setup">Claude Code</a> を入れて、ログインしておいてください。AI を使わなければ、なくても動きます。</div>
+
+      <h3 style="margin: 48px 0 8px; font-size: 18px;">ソースから使う</h3>
+      <p class="sub" style="margin-bottom: 14px;">中身を確かめてから使いたい人は、ソースから動かせます。<a href="https://nodejs.org/">Node.js</a>(22 以降)だけで動き、インストールするパッケージはありません。</p>
+<pre><code>git clone <span data-repo-url>https://github.com/…</span>
+cd evolpe
+node Server.js
+# ブラウザで http://localhost:3333 を開く</code></pre>
+    </div>
+  </section>
+
+  <section id="license">
+    <div class="wrap">
+      <span class="eyebrow">LICENSE</span>
+      <h2>ライセンス</h2>
+      <p class="sub"><a data-repo-path="blob/main/LICENSE.md" href="#">PolyForm Shield License 1.0.0</a> で配布しています。</p>
+      <div class="license">
+        <div><b>自由に使える</b>個人でも会社でも、仕事でも無料で使えます。</div>
+        <div><b>プレゼンはあなたのもの</b>作ったプレゼンは、商用を含めて自由に使えます。</div>
+        <div><b>競合品は不可</b>このツールのコードを使って、競合するものを出すことはできません。</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo" role="img" aria-label="EVOLPE"></span>
+    <span>© 2026 Daichi Haraguchi</span>
+    <nav>
+      <a href="guide.html">使い方</a>
+      <a data-repo="" href="#">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // 配布用リポジトリ(所有者/名前)。リポジトリを決めたら、ここだけ書き換える
+  const REPO = 'DaichiHaraguchi/evolpe';
+  const base = `https://github.com/${REPO}`;
+  for (const a of document.querySelectorAll('[data-repo]')) a.href = base;
+  for (const a of document.querySelectorAll('[data-repo-path]')) a.href = `${base}/${a.dataset.repoPath}`;
+  for (const a of document.querySelectorAll('[data-file]')) a.href = `${base}/releases/latest/download/${a.dataset.file}`;
+  for (const s of document.querySelectorAll('[data-repo-url]')) s.textContent = `${base}.git`;
+  // 使っているパソコンに合うものに「おすすめ」を付ける(Mac は Apple シリコンを勧める)
+  const ua = navigator.userAgent;
+  const os = /Windows/.test(ua) ? 'win' : /Mac/.test(ua) ? 'mac' : null;
+  if (os) document.querySelector(`.dl a[data-os="${os}"]`)?.classList.add('mine');
+</script>
+<script>
+  // タイトルのアニメーション(video/title.html と同じ動き)。動きを減らす設定の人には、最後の形だけ見せる
+  (() => {
+    const hero = document.querySelector('main');
+    const box = hero.querySelector('.title-anim'), stage = box.querySelector('.ta-stage');
+    const line = stage.querySelector('.ta-line'), logo = stage.querySelector('.ta-logo');
+    if (!window.Element.prototype.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    hero.classList.add('ta-pending');
+
+    const fit = () => { stage.style.transform = `scale(${box.clientWidth / 1800})`; };
+    new ResizeObserver(fit).observe(box); fit();
+
+    // 1文字ずつ作る。keep は EVOLPE に残る文字
+    const letters = [];
+    const add = (parent, ch, cls, keep) => {
+      const el = document.createElement('span'); el.textContent = ch; if (cls) el.className = cls;
+      parent.appendChild(el); letters.push({ el, keep });
+    };
+    const word = (text, keep, ruby) => {
+      const w = document.createElement('span'); w.className = 'word';
+      if (ruby) { const r = document.createElement('span'); r.className = 'rt'; r.textContent = ruby; w.appendChild(r); }
+      [...text].forEach((ch, i) => add(w, ch, '', keep.includes(i)));
+      line.appendChild(w);
+    };
+    word('EVOLVE', [0, 1, 2, 3], '育成・進化');
+    add(line, '', 'sp', false); add(line, '+', 'op', false); add(line, '', 'sp', false);
+    word('PRESENTATION', [0, 2], 'プレゼンテーション');
+    const rts = [...line.querySelectorAll('.rt')];
+    const parts = [...logo.querySelectorAll('.letters path')];
+    const sprout = [...logo.querySelectorAll('.sprout path')];
+    ['240px 60px', '240px 42px', '250px 40px'].forEach((o, i) => { sprout[i].style.transformBox = 'view-box'; sprout[i].style.transformOrigin = o; });
+    const after = [hero.querySelector('.hero-visual h1')]; // 説明文とボタンは最初から出しておく
+
+    const OUT = 'cubic-bezier(.2,.8,.2,1)', IO = 'cubic-bezier(.65,0,.35,1)', BACK = 'cubic-bezier(.3,1.5,.5,1)';
+    const T = 0.8; // 動画より少し速くする
+    // fill: 同じ要素に動きを重ねるので、あとから付ける動きは 'forwards'(始まるまで前の状態を上書きしない)にする
+    const anim = (el, kf, delay, dur, easing = OUT, fill = 'both') => el.animate(kf, { delay: delay * T, duration: dur * T, easing, fill });
+
+    function play() {
+      [line, logo, ...rts, ...letters.map(l => l.el), ...sprout, ...parts, ...after].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+      line.style.visibility = 'visible';
+      const k = box.clientWidth / 1800;
+      const widths = letters.map(l => l.el.getBoundingClientRect().width / k);
+
+      letters.forEach((l, i) => anim(l.el, [{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], 100 + i * 45, 700));
+      rts.forEach(r => anim(r, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], 1000, 700));
+      letters.forEach(l => {
+        if (l.keep) anim(l.el, [{ color: 'var(--ink)' }, { color: 'var(--leaf)' }], 2100, 500, undefined, 'forwards');
+        else anim(l.el, [{ opacity: 1 }, { opacity: .18 }], 2100, 500, IO, 'forwards');
+      });
+      letters.forEach((l, i) => { if (!l.keep) anim(l.el, [{ width: widths[i] + 'px', opacity: .18 }, { width: '0px', opacity: 0 }], 3000, 900, IO, 'forwards'); });
+      rts.forEach(r => anim(r, [{ opacity: 1 }, { opacity: 0 }], 3000, 400, IO, 'forwards'));
+      letters.forEach(l => { if (l.keep) anim(l.el, [{ color: 'var(--leaf)' }, { color: 'var(--ink)' }], 3400, 500, IO, 'forwards'); });
+      anim(line, [{ transform: 'translateY(-50%) scale(1)', opacity: 1 }, { transform: 'translateY(-50%) scale(1.5)', opacity: 0 }], 4100, 600, IO, 'forwards');
+      anim(logo, [{ opacity: 0, transform: 'translate(-50%, -50%) scale(.92)' }, { opacity: 1, transform: 'translate(-50%, -50%) scale(1)' }], 4200, 600);
+      sprout.forEach(p => anim(p, [{ opacity: 0 }, { opacity: 1 }], 4600, 1));
+      anim(sprout[0], [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], 4600, 650, BACK);
+      anim(sprout[1], [{ transform: 'scale(0) rotate(-25deg)' }, { transform: 'none' }], 5000, 650, BACK);
+      anim(sprout[2], [{ transform: 'scale(0) rotate(25deg)' }, { transform: 'none' }], 5000, 650, BACK);
+      after.forEach((el, i) => anim(el, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], 5500 + i * 150, 800));
+      hero.classList.remove('ta-pending');
+    }
+    let started = false;
+    const start = () => { if (!started) { started = true; play(); } };
+    Promise.race([document.fonts.load('700 112px Montserrat').then(() => document.fonts.ready), new Promise(r => setTimeout(r, 1500))]).then(start);
+    box.addEventListener('click', play);
+  })();
+</script>
+<script>
+  // 動きを減らす設定の人には、紹介動画を自動で再生しない
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const v = document.getElementById('promo'); v.removeAttribute('autoplay'); v.pause(); }
+</script>
+</body>
+</html>

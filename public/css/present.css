@@ -1,0 +1,13 @@
+/* 発表モード: 画面いっぱいの 16:9 にスライドを描く(中身は slides.css) */
+#present { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; align-items: center; justify-content: center; }
+#present[hidden] { display: none; }
+#slide { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; overflow: hidden;
+  container-type: size; cursor: pointer; }
+#slide .end { position: absolute; right: 3cqw; bottom: 2.5cqw; font-size: 1.6cqw; color: var(--slide-sub); }
+
+#pbar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+  padding: 6px 10px; border-radius: 10px; background: rgba(20,20,24,.85); color: #ddd; font-size: 13px;
+  opacity: 0; transition: opacity .3s; }
+#present.ui #pbar, #pbar:hover { opacity: 1; }
+#pbar button { padding: 4px 10px; border-radius: 6px; border: 1px solid #555; background: transparent; color: #eee; cursor: pointer; }
+#pbar button:disabled { opacity: .35; cursor: default; }

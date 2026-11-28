@@ -1,0 +1,32 @@
+{
+  "id": "round-rect",
+  "name": "角丸四角",
+  "description": "角の丸い長方形。文字を入れられる。フローチャートの処理や、まとまりの枠に使う",
+  "defaultSize": {
+    "w": 24,
+    "h": 16
+  },
+  "textBox": {
+    "x": 6,
+    "y": 8,
+    "w": 88,
+    "h": 84
+  },
+  "style": {
+    "fill": "var(--c-blue-soft)",
+    "stroke": "var(--accent)",
+    "sw": 0.2
+  },
+  "params": {
+    "radius": {
+      "type": "number",
+      "label": "角の丸み",
+      "min": 0,
+      "max": 400,
+      "default": 24
+    }
+  },
+  "template": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {{w}} {{h}}\" width=\"100%\" height=\"100%\"><rect x=\"{{sw/2}}\" y=\"{{sw/2}}\" width=\"{{w-sw}}\" height=\"{{h-sw}}\" rx=\"{{radius}}\" fill=\"{{fill}}\" stroke=\"{{stroke}}\" stroke-width=\"{{sw}}\" stroke-linejoin=\"round\"/></svg>",
+  "version": 1,
+  "origin": "builtin"
+}

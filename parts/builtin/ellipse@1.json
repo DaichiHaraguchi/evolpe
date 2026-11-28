@@ -1,0 +1,24 @@
+{
+  "id": "ellipse",
+  "name": "円・楕円",
+  "description": "円や楕円。文字を入れられる。強調や概念の表現に使う",
+  "defaultSize": {
+    "w": 16,
+    "h": 28
+  },
+  "textBox": {
+    "x": 15,
+    "y": 15,
+    "w": 70,
+    "h": 70
+  },
+  "style": {
+    "fill": "var(--c-blue-soft)",
+    "stroke": "var(--accent)",
+    "sw": 0.2
+  },
+  "params": {},
+  "template": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {{w}} {{h}}\" width=\"100%\" height=\"100%\"><ellipse cx=\"{{w/2}}\" cy=\"{{h/2}}\" rx=\"{{(w-sw)/2}}\" ry=\"{{(h-sw)/2}}\" fill=\"{{fill}}\" stroke=\"{{stroke}}\" stroke-width=\"{{sw}}\" stroke-linejoin=\"round\"/></svg>",
+  "version": 1,
+  "origin": "builtin"
+}

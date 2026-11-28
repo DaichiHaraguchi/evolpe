@@ -1,0 +1,72 @@
+/* スライドの描画(16:9 の箱いっぱいに描く。長さはスライドの幅に対する割合 cqw) */
+/* テーマ(screens/theme.js)が --th-… を決める。部品が自分で決めたフォント・色は、そちらが優先 */
+.sl { position: absolute; inset: 0; container-type: size; overflow: hidden;
+  background: var(--th-surface, var(--slide-bg)); color: var(--th-text, var(--slide-text));
+  font-family: var(--th-font-body, system-ui, -apple-system, "Hiragino Sans", sans-serif); }
+.sl .bd-title .bd-text, .sl-choice .ctitle { font-family: var(--th-font-title, inherit); }
+.sl-inner { position: absolute; inset: 0; }
+
+/* 部品: 位置・大きさは % で、回転は中心を軸に */
+.bd-el { position: absolute; transform-origin: 50% 50%; box-sizing: border-box; }
+.bd-shape { position: absolute; inset: 0; }
+.bd-shape > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* 文字の欄 */
+.bd-text { display: flex; flex-direction: column; overflow: hidden; line-height: 1.5; }
+.bd-text.v-top { justify-content: flex-start; }
+.bd-text.v-middle { justify-content: center; }
+.bd-text.v-bottom { justify-content: flex-end; }
+.bd-text.a-left { text-align: left; }
+.bd-text.a-center { text-align: center; }
+.bd-text.a-right { text-align: right; }
+.bd-rich { overflow-wrap: anywhere; outline: none; min-height: 1em; }
+.bd-title .bd-text { font-weight: 700; line-height: 1.25; }
+.bd-rich p { margin: 0 0 .35em; }
+.bd-rich ul, .bd-rich ol { margin: 0 0 .35em; padding-left: 1.3em; }
+.bd-rich li { margin: 0 0 .25em; }
+.bd-rich > :last-child { margin-bottom: 0; }
+
+/* 選択肢スライド: 進み先のページ名を、同じ大きさの文字のカードで並べる */
+.sl-choice { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); align-content: center; gap: 2.4cqw; padding: 0 6cqw; }
+.sl-choice[data-count="1"] { --n: 1; padding: 0 30cqw; }
+.sl-choice[data-count="2"] { --n: 2; padding: 0 14cqw; }
+.sl-choice[data-count="3"] { --n: 3; }
+.sl-choice[data-count="4"] { --n: 4; padding: 0 4cqw; }
+.sl-choice .choice { all: unset; box-sizing: border-box; cursor: pointer; position: relative; min-height: 13cqw;
+  display: flex; flex-direction: column; justify-content: center; gap: .8cqw; padding: 2.2cqw 2cqw 2cqw;
+  background: #fff; border: .12cqw solid #d5d9e0; border-radius: 1cqw; box-shadow: 0 .4cqw 1.4cqw rgba(0,0,0,.1);
+  transition: transform .15s, box-shadow .15s; }
+.sl-choice a.choice:hover, .sl-choice a.choice:focus-visible { transform: translateY(-.5cqw); box-shadow: 0 0 0 .3cqw var(--accent), 0 .8cqw 2cqw rgba(0,0,0,.16); }
+.sl-choice .choice kbd { position: absolute; top: 1cqw; left: 1.2cqw; font: 700 1.5cqw/1 system-ui, sans-serif; color: var(--accent); }
+.sl-choice .ctitle { font-size: 2.4cqw; font-weight: 700; line-height: 1.35; color: var(--slide-text); text-align: center; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sl-choice .cap { font-size: 1.5cqw; color: var(--sub, #6b7280); text-align: center; overflow-wrap: anywhere; }
+
+/* 編集中: 空の文字の欄に案内を出す */
+.bd-rich[contenteditable]:empty::before { content: attr(data-ph); color: #b4bac4; }
+
+/* 画像 */
+/* 表: 罫線は --tl(色)と --tw(太さ)。b-all 全部 / b-rows 横線だけ / b-booktabs 論文風(上下の太線と見出しの下)/ b-none なし */
+.bd-tbl { position: absolute; inset: 0; width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; line-height: 1.35; }
+.bd-tbl td, .bd-tbl th { padding: .3em .55em; overflow: hidden; overflow-wrap: anywhere; font-weight: inherit; }
+.bd-tbl th { font-weight: 700; }
+.bd-tbl .bd-rich { min-height: 1.2em; }
+.bd-tbl.b-all td, .bd-tbl.b-all th { border: var(--tw) solid var(--tl); }
+.bd-tbl.b-rows td, .bd-tbl.b-rows th { border-top: var(--tw) solid var(--tl); border-bottom: var(--tw) solid var(--tl); }
+.bd-tbl.b-booktabs tr:first-child > * { border-top: calc(var(--tw) * 2) solid var(--tl); }
+.bd-tbl.b-booktabs tr:last-child > * { border-bottom: calc(var(--tw) * 2) solid var(--tl); }
+.bd-tbl.b-booktabs.head-row tr:first-child > * { border-bottom: var(--tw) solid var(--tl); }
+/* 拡張で描き方を足した部品: 描いたもの(.bd-xview)を出し、中身の文字(.bd-text)は編集するときだけ出す */
+.bd-x .bd-xview { position: absolute; inset: 0; overflow: hidden; }
+.bd-x .bd-xview.fallback { display: flex; align-items: center; justify-content: center; text-align: center; padding: .4em; box-sizing: border-box;
+  font: 1.4cqw/1.4 ui-monospace, Menlo, monospace; color: var(--sub, #6b7280); outline: 1px dashed #b8bec8; overflow-wrap: anywhere; }
+.bd-x .bd-text { visibility: hidden; }
+.bd-x:has(.bd-rich[contenteditable="true"]) .bd-text { visibility: visible; background: rgba(255, 255, 255, .94); font-family: ui-monospace, Menlo, monospace; }
+.bd-x:has(.bd-rich[contenteditable="true"]) .bd-xview { visibility: hidden; }
+.bd-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
+/* 動画: 止めたコマの上に動画を重ねる。縮小表示では、動画であることがわかる印を付ける */
+.bd-video { background: transparent; }
+#present .bd-video { pointer-events: auto; cursor: pointer; }
+.bd-video-mark { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 4.4cqw; height: 4.4cqw; min-width: 14px; min-height: 14px;
+  border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; font-size: 2cqw; line-height: 1; display: grid; place-items: center;
+  padding-left: .3cqw; box-sizing: border-box; pointer-events: none; }
