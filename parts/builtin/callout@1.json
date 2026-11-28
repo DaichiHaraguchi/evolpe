@@ -1,0 +1,40 @@
+{
+  "id": "callout",
+  "name": "吹き出し",
+  "description": "しっぽ付きの吹き出し。しっぽの位置を選べる。注釈や強調、発言に使う",
+  "defaultSize": {
+    "w": 28,
+    "h": 20
+  },
+  "textBox": {
+    "x": 6,
+    "y": 6,
+    "w": 88,
+    "h": 64
+  },
+  "style": {
+    "fill": "var(--c-blue-soft)",
+    "stroke": "var(--accent)",
+    "sw": 0.2
+  },
+  "params": {
+    "tail": {
+      "type": "enum",
+      "label": "しっぽの位置",
+      "default": "bottom-left",
+      "values": {
+        "bottom-left": "L{{w*0.32}},{{h*0.76}} L{{w*0.1}},{{h-sw/2}} L{{w*0.16}},{{h*0.76}}",
+        "bottom-center": "L{{w*0.58}},{{h*0.76}} L{{w*0.5}},{{h-sw/2}} L{{w*0.42}},{{h*0.76}}",
+        "bottom-right": "L{{w*0.84}},{{h*0.76}} L{{w*0.9}},{{h-sw/2}} L{{w*0.68}},{{h*0.76}}"
+      },
+      "labels": {
+        "bottom-left": "◣",
+        "bottom-center": "▼",
+        "bottom-right": "◢"
+      }
+    }
+  },
+  "template": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {{w}} {{h}}\" width=\"100%\" height=\"100%\"><path d=\"M{{sw/2+h*0.08}},{{sw/2}} L{{w-sw/2-h*0.08}},{{sw/2}} Q{{w-sw/2}},{{sw/2}} {{w-sw/2}},{{sw/2+h*0.08}} L{{w-sw/2}},{{h*0.68}} Q{{w-sw/2}},{{h*0.76}} {{w-sw/2-h*0.08}},{{h*0.76}} {{tail}} L{{sw/2+h*0.08}},{{h*0.76}} Q{{sw/2}},{{h*0.76}} {{sw/2}},{{h*0.68}} L{{sw/2}},{{sw/2+h*0.08}} Q{{sw/2}},{{sw/2}} {{sw/2+h*0.08}},{{sw/2}} Z\" fill=\"{{fill}}\" stroke=\"{{stroke}}\" stroke-width=\"{{sw}}\" stroke-linejoin=\"round\"/></svg>",
+  "version": 1,
+  "origin": "builtin"
+}

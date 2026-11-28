@@ -1,0 +1,89 @@
+/* 共通: 色の定義・ツールバー・通知 */
+:root {
+  --bg: #f5f6f8; --dot: #d9dde3; --panel: #ffffff; --node: #ffffff;
+  --border: #cfd4dc; --text: #1f2328; --muted: #6b7280;
+  --accent: #2f6fed; --edge: #8b94a3; --danger: #e5484d;
+  --logo-leaf: #3f8f5a; /* ロゴの芽の色 */
+  /* スライド本体の色(発表用なのでテーマに関係なく固定) */
+  --slide-bg: #ffffff; --slide-text: #1a1d23; --slide-sub: #6b7280;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171b; --dot: #2a2e35; --panel: #1d2025; --node: #23272e;
+    --border: #3a404a; --text: #e6e8eb; --muted: #9aa3af;
+    --accent: #6b9bff; --edge: #7d8796; --danger: #ff6b6f;
+    --logo-leaf: #6cc28a;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+  font: 14px/1.4 system-ui, -apple-system, "Hiragino Sans", sans-serif; }
+button { font: inherit; }
+
+#bar { position: fixed; inset: 0 0 auto 0; height: 48px; z-index: 10; display: flex; align-items: center; gap: 10px;
+  padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--border); }
+#bar h1 { font-size: 15px; margin: 0 6px 0 0; white-space: nowrap; display: flex; align-items: center; }
+/* ロゴ: 文字(img/logo-text.svg)は文字の色(ダークモードでも見える)、芽の P(img/logo-sprout.svg)は緑。2枚を重ねて塗る */
+.logo { display: inline-block; position: relative; height: 1em; aspect-ratio: 337.38 / 60.82; }
+.logo::before, .logo::after { content: ""; position: absolute; inset: 0; }
+.logo::before { background: currentColor; -webkit-mask: url(../img/logo-text.svg) no-repeat center / contain; mask: url(../img/logo-text.svg) no-repeat center / contain; }
+.logo::after { background: var(--logo-leaf); -webkit-mask: url(../img/logo-sprout.svg) no-repeat center / contain; mask: url(../img/logo-sprout.svg) no-repeat center / contain; }
+#bar .logo { height: 13px; }
+#bar button { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--node); color: var(--text); cursor: pointer; white-space: nowrap; }
+#bar button:hover { border-color: var(--accent); }
+#bar button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+#barSpace { flex: 1; }
+#helpBtn { width: 30px; padding: 6px 0 !important; border-radius: 50% !important; color: var(--muted); }
+/* 操作のしかた(「？」を押すと出る) */
+#help { position: fixed; top: 54px; right: 16px; z-index: 20; width: 320px; padding: 12px 14px; border-radius: 10px; font-size: 12px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, .15); }
+#help[hidden] { display: none; }
+#help dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 8px 0 0; }
+#help dt { color: var(--muted); white-space: nowrap; }
+#help dd { margin: 0; }
+#status { font-size: 12px; color: var(--muted); white-space: nowrap; }
+#status::before { content: "●"; margin-right: 4px; color: #22a06b; }
+#status.off::before { color: var(--danger); }
+
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 100;
+  background: var(--danger); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px;
+  opacity: 0; transition: opacity .2s; pointer-events: none; }
+#toast.show { opacity: 1; }
+
+/* 拡張の一覧(起動時の確認と、上のバーの「拡張」) */
+.ext-dialog { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgba(0, 0, 0, .35); padding: 16px; }
+.ext-box { width: min(560px, 100%); max-height: 80vh; overflow: auto; background: var(--panel); color: var(--text); border-radius: 12px;
+  border: 1px solid var(--border); box-shadow: 0 12px 40px rgba(0, 0, 0, .25); padding: 18px 20px; }
+.ext-box h2 { margin: 0 0 6px; font-size: 17px; }
+.ext-note { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.ext-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.ext-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.ext-row input { margin-top: 3px; }
+.ext-row > div:not(.ext-acts) { flex: 1; min-width: 0; }
+.ext-export { flex: none; font: inherit; font-size: 12px; color: var(--accent); background: none; border: 1px solid var(--border); padding: 2px 8px; border-radius: 6px; cursor: pointer; }
+.ext-export:hover { background: var(--node); }
+.ext-acts { flex: none; display: flex; gap: 4px; }
+.ext-remove { color: #c0392b; }
+.ext-meta { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.ext-meta.warn { color: #c46a00; font-weight: 700; }
+.ext-desc { font-size: 12px; margin-top: 3px; }
+.ext-bar { display: flex; justify-content: flex-end; gap: 8px; }
+.ext-bar button.left { margin-right: auto; }
+.ext-bar button { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--node); color: var(--text); cursor: pointer; font: inherit; }
+.ext-bar button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* 拡張のスイッチ: オフは灰色、オンは緑(つまみが右へ) */
+#extBtn { display: inline-flex; align-items: center; gap: 7px; }
+#extBtn .sw { position: relative; width: 30px; height: 17px; border-radius: 9px; background: #b8bec8; transition: background .15s; flex: none; }
+#extBtn .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: left .15s; }
+/* スイッチと「▾」(一覧)を1つのかたまりにつなげる。オンのときはかたまりごと緑に光る */
+#extCtl { display: inline-flex; border-radius: 8px; }
+#extCtl #extBtn { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+#extCtl #extList { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: none; }
+#extCtl:has(#extBtn.on) { box-shadow: 0 0 0 3px rgba(34, 160, 107, .18); }
+#extCtl:has(#extBtn.on) #extList { border-color: #22a06b; color: #1b8a5a; }
+#extBtn.on { border-color: #22a06b; color: #1b8a5a; font-weight: 700; }
+#extBtn.on .sw { background: #22a06b; }
+#extBtn.on .sw::after { left: 15px; }
+#extList { padding: 6px 8px !important; color: var(--muted); }
