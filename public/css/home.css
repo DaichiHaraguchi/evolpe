@@ -1,0 +1,44 @@
+/* スタート画面: プロジェクトの作成・選択 */
+#home { position: fixed; inset: 0; z-index: 40; overflow: auto; background: var(--bg);
+  display: flex; align-items: flex-start; justify-content: center; padding: 8vh 16px 40px; }
+#home[hidden] { display: none; }
+.home-card { width: 100%; max-width: 560px; }
+.home-card h1 { font-size: 26px; margin: 0 0 24px; }
+.home-card section { background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; margin-bottom: 20px; }
+.home-card h2 { font-size: 15px; margin: 0 0 14px; }
+.home-card button { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--node); color: var(--text); cursor: pointer; }
+.home-card button:hover { border-color: var(--accent); }
+.home-card button.primary { background: var(--accent); border-color: var(--accent); color: #fff; padding: 8px 22px; }
+.home-card button:disabled { opacity: .5; cursor: default; }
+
+.field { display: block; font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+.field input { display: block; width: 100%; margin-top: 6px; padding: 9px 11px; font: inherit; font-size: 15px;
+  color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; outline: none; }
+.field input:focus { border-color: var(--accent); }
+.loc { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.loc span { flex: 1; min-width: 0; font-size: 13px; color: var(--text); overflow-wrap: anywhere;
+  padding: 8px 11px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+.preview { font-size: 12px; color: var(--muted); margin: 0 0 16px; overflow-wrap: anywhere; }
+.preview span { color: var(--text); }
+
+#recent { list-style: none; margin: 0 0 14px; padding: 0; }
+#recent li { display: flex; align-items: center; gap: 8px; }
+#recent li + li { border-top: 1px solid var(--border); }
+#recent .open { all: unset; flex: 1; min-width: 0; padding: 10px 6px; cursor: pointer; border-radius: 6px; }
+#recent .open:hover { background: var(--bg); }
+#recent .name { display: block; font-weight: 600; }
+#recent .path { display: block; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#recent li.missing .name { color: var(--muted); text-decoration: line-through; }
+#recent .forget { padding: 4px 10px; font-size: 12px; }
+#recent .empty { color: var(--muted); font-size: 13px; padding: 4px 0; }
+
+#projBtn { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+#projBtn::before { content: "📁 "; }
+
+/* アプリ(EVOLPE.app など)から起動したときだけ出す「終了」 */
+#homeQuit { text-align: center; margin: 4px 0 0; }
+#homeQuit[hidden] { display: none; }
+.quit-done { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+  background: var(--bg); color: var(--muted); font-size: 15px; }

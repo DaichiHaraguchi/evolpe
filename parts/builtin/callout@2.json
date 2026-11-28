@@ -1,0 +1,46 @@
+{
+  "id": "callout",
+  "version": 2,
+  "origin": "builtin",
+  "name": "吹き出し",
+  "description": "しっぽ付きの吹き出し。しっぽの先(tx・ty: 箱に対する %。箱の外でもよい)をつまみで自由に動かせる。注釈や強調、発言に使う",
+  "defaultSize": {
+    "w": 26,
+    "h": 16
+  },
+  "textBox": {
+    "x": 6,
+    "y": 8,
+    "w": 88,
+    "h": 84
+  },
+  "style": {
+    "fill": "var(--c-blue-soft)",
+    "stroke": "var(--accent)",
+    "sw": 0.2
+  },
+  "params": {
+    "tx": {
+      "type": "number",
+      "label": "しっぽの先(横 %)",
+      "min": -150,
+      "max": 250,
+      "default": 22
+    },
+    "ty": {
+      "type": "number",
+      "label": "しっぽの先(縦 %)",
+      "min": -150,
+      "max": 250,
+      "default": 150
+    }
+  },
+  "handles": [
+    {
+      "x": "tx",
+      "y": "ty",
+      "label": "しっぽの先"
+    }
+  ],
+  "template": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {{w}} {{h}}\" width=\"100%\" height=\"100%\"><defs><clipPath id=\"inside\"><rect x=\"{{-sw}}\" y=\"{{-sw}}\" width=\"{{w+sw*2}}\" height=\"{{h+sw*2}}\" rx=\"{{min(w,h)*0.14}}\"/></clipPath></defs><polygon points=\"{{w*tx/100}},{{h*ty/100}} {{min(max(w*tx/100,w*0.2),w*0.8)-(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))/max(sqrt((w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))*(w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))+(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))*(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))),0.01)*min(w,h)*0.24}},{{min(max(h*ty/100,h*0.2),h*0.8)+(w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))/max(sqrt((w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))*(w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))+(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))*(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))),0.01)*min(w,h)*0.24}} {{min(max(w*tx/100,w*0.2),w*0.8)+(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))/max(sqrt((w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))*(w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))+(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))*(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))),0.01)*min(w,h)*0.24}},{{min(max(h*ty/100,h*0.2),h*0.8)-(w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))/max(sqrt((w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))*(w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))+(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))*(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))),0.01)*min(w,h)*0.24}}\" fill=\"{{fill}}\" stroke=\"{{stroke}}\" stroke-width=\"{{sw}}\" stroke-linejoin=\"round\"/><rect x=\"{{sw/2}}\" y=\"{{sw/2}}\" width=\"{{w-sw}}\" height=\"{{h-sw}}\" rx=\"{{min(w,h)*0.14}}\" fill=\"{{fill}}\" stroke=\"{{stroke}}\" stroke-width=\"{{sw}}\"/><polygon points=\"{{w*tx/100}},{{h*ty/100}} {{min(max(w*tx/100,w*0.2),w*0.8)-(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))/max(sqrt((w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))*(w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))+(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))*(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))),0.01)*min(w,h)*0.24}},{{min(max(h*ty/100,h*0.2),h*0.8)+(w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))/max(sqrt((w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))*(w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))+(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))*(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))),0.01)*min(w,h)*0.24}} {{min(max(w*tx/100,w*0.2),w*0.8)+(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))/max(sqrt((w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))*(w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))+(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))*(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))),0.01)*min(w,h)*0.24}},{{min(max(h*ty/100,h*0.2),h*0.8)-(w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))/max(sqrt((w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))*(w*tx/100-min(max(w*tx/100,w*0.2),w*0.8))+(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))*(h*ty/100-min(max(h*ty/100,h*0.2),h*0.8))),0.01)*min(w,h)*0.24}}\" fill=\"{{fill}}\" clip-path=\"url(#inside)\"/></svg>"
+}
