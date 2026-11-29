@@ -1,0 +1,58 @@
+/* 編集画面: ノード(ページ)と矢印 */
+/* 無限キャンバス: #board が画面の枠、#world が中身(view.js で移動・拡大縮小する) */
+#board { position: absolute; inset: 48px 0 0 0; overflow: hidden; touch-action: none;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 20px 20px; }
+#board.panning { cursor: grab; }
+#board.panning:active { cursor: grabbing; }
+#world { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible; transform-origin: 0 0; }
+#world svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+/* 範囲選択の四角 */
+#marquee { position: absolute; z-index: 5; pointer-events: none;
+  border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+#marquee[hidden] { display: none; }
+
+#zoombar { position: fixed; right: 16px; bottom: 16px; z-index: 10; display: flex; gap: 4px; padding: 4px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+#zoombar button { min-width: 32px; padding: 5px 9px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--text); cursor: pointer; }
+#zoombar button:hover { background: var(--bg); }
+#zoomPct { min-width: 56px; font-variant-numeric: tabular-nums; }
+
+/* ノード = 16:9 のページのミニ表示 */
+.node { position: absolute; width: 192px; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
+  padding: 10px 14px; text-align: center;
+  background: var(--slide-bg); color: var(--slide-text); border: 1.5px solid var(--border); border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.12); cursor: grab; user-select: none; touch-action: none; }
+.node:active { cursor: grabbing; }
+.node.sel { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.node.target { border-color: var(--accent); border-style: dashed; }
+.node .title { font-weight: 700; font-size: 14px; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.node .id { position: absolute; left: 6px; bottom: 3px; font-size: 10px; color: var(--slide-sub); }
+.node .start { position: absolute; left: 6px; top: 4px; font-size: 10px; font-weight: 700; color: var(--accent); }
+.node.editing .title { display: none; }
+.node input.edit { width: 100%; font: 700 14px system-ui, sans-serif; text-align: center; color: var(--slide-text);
+  background: #fff; border: 1.5px solid var(--accent); border-radius: 4px; padding: 4px; outline: none; }
+.port { position: absolute; right: -8px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--panel); cursor: crosshair; }
+.port:hover { transform: scale(1.25); }
+
+path.edge { fill: none; stroke: var(--edge); stroke-width: 2; }
+path.edge.sel { stroke: var(--danger); }
+path.edge.temp { stroke: var(--accent); stroke-dasharray: 6 4; }
+path.hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+.arrow { fill: var(--edge); } .arrow.sel { fill: var(--danger); } .arrow.temp { fill: var(--accent); }
+text.label { font-size: 12px; fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+
+/* 全体画面のアシスタント(右に開く。中身はスライド編集画面のチャットの欄を移したもの) */
+#ovChat { display: none; position: fixed; top: 48px; right: 0; bottom: 0; width: 340px; z-index: 15; }
+body.ov-chat:not(.in-slide) #ovChat { display: flex; }
+#ovChat > #chat { flex: 1; min-width: 0; }
+body.ov-chat:not(.in-slide) #board { right: 340px; }
+body.ov-chat:not(.in-slide) #zoombar { right: 356px; }
+body.ov-chat #ovChatBtn { border-color: var(--accent); color: var(--accent); }
+body.in-slide #ovChatBtn { display: none; }
+#ovChat #rtabs, #ovChat #partsPanel { display: none; }
+#chatRole button[data-role="layout"], #ovChat #chatRole button[data-role="slides"] { display: none; }
+#ovChat #chatRole button[data-role="layout"] { display: block; }
+#ovChat #chatRole button[data-role="builder"] { border-left: 1px solid var(--border); }
