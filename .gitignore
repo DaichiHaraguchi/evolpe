@@ -1,0 +1,26 @@
+# OS / エディタ
+.DS_Store
+.vscode/
+.idea/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# このPC専用の設定(絶対パスを含む)
+.mcp.json
+
+# 秘密情報
+.env
+.env.*
+
+# 配布用にまとめたファイル
+*.mcpb
+
+# アプリにまとめたもの(scripts/build.js)
+dist/
+.build-cache/
+
+
+# 自分用のメモ(公開の手順)
+PUBLISH.md
