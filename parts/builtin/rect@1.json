@@ -1,0 +1,24 @@
+{
+  "id": "rect",
+  "name": "四角",
+  "description": "長方形。文字を入れられる。箱や区切りに使う",
+  "defaultSize": {
+    "w": 24,
+    "h": 16
+  },
+  "textBox": {
+    "x": 6,
+    "y": 8,
+    "w": 88,
+    "h": 84
+  },
+  "style": {
+    "fill": "var(--c-blue-soft)",
+    "stroke": "var(--accent)",
+    "sw": 0.2
+  },
+  "params": {},
+  "template": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {{w}} {{h}}\" width=\"100%\" height=\"100%\"><rect x=\"{{sw/2}}\" y=\"{{sw/2}}\" width=\"{{w-sw}}\" height=\"{{h-sw}}\" fill=\"{{fill}}\" stroke=\"{{stroke}}\" stroke-width=\"{{sw}}\" stroke-linejoin=\"round\"/></svg>",
+  "version": 1,
+  "origin": "builtin"
+}
