@@ -1,0 +1,29 @@
+# 版を出す: タグ(例: v0.1.0-beta.1)を push すると、Mac・Windows のアプリ(zip)を作って Releases に置く
+# - 配布用の公開リポジトリで動かす。非公開の開発用リポジトリでは動かさない(下の if)
+# - プレリリースの印は付けない(サイトのダウンロードは releases/latest を使うため、プレリリースだと見つからない)
+# - 作り方は scripts/build.js(Mac の環境で動かす。Windows 用もここで作れる)
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # Releases に置くため(このリポジトリの中だけ)
+
+jobs:
+  build:
+    if: ${{ !github.event.repository.private }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'   # 同梱する Node の版になる
+      - name: アプリを作る
+        run: node scripts/build.js mac-arm64 mac-x64 win-x64 --version "${GITHUB_REF_NAME#v}"
+      - name: Releases に置く
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip --latest --title "EVOLPE ${GITHUB_REF_NAME#v}" --generate-notes
