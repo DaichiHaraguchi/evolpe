@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVOLPE</title>
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/editor.css">
+<link rel="stylesheet" href="css/slides.css">
+<link rel="stylesheet" href="css/slide-editor.css">
+<link rel="stylesheet" href="css/present.css">
+<link rel="stylesheet" href="css/home.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<!-- 編集画面 -->
+<div id="bar">
+  <h1><span class="logo" role="img" aria-label="EVOLPE"></span></h1>
+  <button id="projBtn" title="プロジェクトを閉じて一覧に戻る"></button>
+  <button id="add">＋ ページ追加</button>
+  <button id="importProj" title="別のプロジェクトのページ・矢印・画像を、まとめて取り込む(⌘Z で戻せます)">＋ プロジェクトから</button>
+  <button id="undo" title="戻る (⌘Z)">↶</button>
+  <button id="redo" title="進む (⌘⇧Z)">↷</button>
+  <button id="ovChatBtn" title="全体画面のアシスタント(構成支援): 見た目を揃える・ページをつなぐ。文字やスライドの中身は変えません">✦ アシスタント</button>
+  <button id="play" class="primary">▶ 発表</button>
+  <span id="extCtl"><button id="extBtn" role="switch" aria-checked="false"><span class="sw"></span><span id="extLabel">拡張</span></button><button id="extList" title="拡張の一覧(拡張ごとのオン・オフ)">▾</button></span>
+  <span id="barExt" class="ext-slot"></span>
+  <span id="barSpace"></span>
+  <button id="helpBtn" title="操作のしかた">？</button>
+  <div id="help" hidden>
+    <b>全体画面の操作</b>
+    <dl>
+      <dt>ページをダブルクリック</dt><dd>中を編集</dd>
+      <dt>背景をダブルクリック</dt><dd>ページを追加</dd>
+      <dt>Enter</dt><dd>名前を変える</dd>
+      <dt>●をドラッグ</dt><dd>ページをつなぐ(分岐)</dd>
+      <dt>背景をドラッグ</dt><dd>範囲で選ぶ</dd>
+      <dt>⌘A</dt><dd>全部選ぶ</dd>
+      <dt>Delete</dt><dd>選んだページを消す</dd>
+      <dt>2本指 / スペース+ドラッグ</dt><dd>表示を動かす</dd>
+      <dt>⌘ + ホイール / ⌘+ ⌘−</dt><dd>拡大・縮小</dd>
+    </dl>
+  </div>
+  <span id="status">接続中</span>
+</div>
+<div id="board"><div id="marquee" hidden></div><div id="world">
+  <svg id="svg">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path class="arrow" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="arrow-sel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path class="arrow sel" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="arrow-temp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path class="arrow temp" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+    <g id="edges"></g>
+  </svg>
+</div></div>
+<div id="zoombar">
+  <button id="zoomOut" title="縮小 (⌘−)">−</button>
+  <button id="zoomPct" title="100% に戻す"></button>
+  <button id="zoomIn" title="拡大 (⌘+)">＋</button>
+  <button id="zoomFit" title="全体を表示 (⌘0)">全体を表示</button>
+</div>
+
+<!-- 全体画面のアシスタント(開いたときだけ。チャットの欄はスライド編集画面と同じものを移して使う: chat.js) -->
+<div id="ovChat"></div>
+
+<!-- スライド編集画面(全体画面でページをダブルクリックすると入る) -->
+<div id="sedit" hidden>
+  <div id="sbar">
+    <button id="sBack">← 全体に戻る</button>
+    <span id="sName"></span>
+    <button id="sAdd">＋ スライド追加</button>
+    <button id="sDel">スライドを削除</button>
+    <button id="sAnim" title="このスライドのアニメーションを、番号の順にこの画面で再生する">▶ アニメーションを確認</button>
+    <label id="themeBox" title="プロジェクト全体のフォントと色(部品ごとに決めたものはそのまま)">テーマ <select id="themeSel"></select></label>
+    <span id="sbarExt" class="ext-slot"></span>
+  </div>
+  <div id="sList"></div>
+  <div id="sStageWrap">
+    <div id="sprops" hidden></div>
+    <div id="sStage"><div id="sCanvas"></div><p id="sNote"></p></div>
+    <div id="sZoom" class="zoomctl">
+      <button id="sZoomOut" title="縮小 (⌘−)">−</button>
+      <button id="sZoomPct" title="画面に合わせる"></button>
+      <button id="sZoomIn" title="拡大 (⌘+)">＋</button>
+      <button id="sZoomFit" title="画面に合わせる (⌘0)">画面に合わせる</button>
+    </div>
+  </div>
+  <!-- アシスタント(利用者の Claude Code)とのチャット -->
+  <aside id="chat">
+    <div id="rtabs">
+      <button id="tabChat" class="on">アシスタント</button>
+      <button id="tabParts">部品</button>
+    </div>
+    <!-- 部品タブ: ライブラリの部品をクリックかドラッグで置く -->
+    <div id="partsPanel" hidden>
+      <input id="partsSearch" placeholder="部品を探す" autocomplete="off">
+      <div id="partsGrid"></div>
+      <p class="phint">新しい部品は、アシスタントの「部品作成支援」で「○○の部品を作って」と頼むと作れます。作った部品はライブラリの「拡張」に入ります(拡張をオンにしているとき)。</p>
+    </div>
+    <div id="chatHead"><label id="chatModelBox">モデル <select id="chatModel" title="この役割で使うモデル(役割ごとに覚えます)"><option value="">既定</option><option value="fable">Fable</option><option value="opus">Opus</option><option value="sonnet">Sonnet</option><option value="haiku">Haiku</option></select></label><button id="chatReset" title="会話をはじめからにする">新しい会話</button></div>
+    <div id="agentStatus"><span id="agentText">Claude Code を確認しています…</span><button id="agentRecheck" hidden>再確認</button></div>
+    <!-- 役割(それぞれ別の会話)。全体画面では 構成支援 / 部品作成支援、スライド編集画面では スライド作成支援 / 部品作成支援 -->
+    <div id="chatRole"><button data-role="layout">構成支援</button><button data-role="slides" class="on">スライド作成支援</button><button data-role="builder">部品作成支援</button></div>
+    <div id="chatLog"></div>
+    <div id="chatForm">
+      <textarea id="chatInput" rows="3" placeholder="例: このスライドの本文を、研究者向けにもっと詳しくして"></textarea>
+      <div class="chatRow"><span id="chatState"></span><button id="chatSend" class="primary">送信</button></div>
+    </div>
+  </aside>
+</div>
+
+<!-- スタート画面(プロジェクトを開いていないとき) -->
+<div id="home" hidden>
+  <div class="home-card">
+    <h1><span class="logo" role="img" aria-label="EVOLPE"></span></h1>
+    <section>
+      <h2>新しいプロジェクト</h2>
+      <label class="field">名前
+        <input id="newName" maxlength="80" placeholder="例: 新商品の提案" autocomplete="off">
+      </label>
+      <div class="field">保存する場所
+        <div class="loc"><span id="newDir"></span><button id="pickDir">変更…</button></div>
+      </div>
+      <p class="preview">作られるフォルダ: <span id="newFile"></span></p>
+      <button id="create" class="primary">作成</button>
+    </section>
+    <section>
+      <h2>最近のプロジェクト</h2>
+      <ul id="recent"></ul>
+      <button id="openOther">ほかのプロジェクトのフォルダを開く…</button>
+    </section>
+    <p id="homeQuit" hidden><button id="appQuit" title="EVOLPE を止めます(作ったものは保存されています)">EVOLPE を終了</button></p>
+  </div>
+</div>
+
+<!-- 発表モード -->
+<div id="present" hidden>
+  <div id="slide"></div>
+  <div id="pbar">
+    <button id="pback">← 戻る</button>
+    <span id="pinfo"></span>
+    <button id="pexit">終了 (Esc)</button>
+  </div>
+</div>
+<div id="toast"></div>
+<!-- 入力の候補: PC のフォント・よく使う文字の大きさ -->
+<datalist id="fontList"></datalist>
+<datalist id="ptSizes"><option value="12"><option value="14"><option value="18"><option value="20"><option value="24"><option value="28"><option value="32"><option value="36"><option value="40"><option value="44"><option value="54"><option value="60"><option value="72"><option value="96"></datalist>
+</body>
+</html>

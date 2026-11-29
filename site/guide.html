@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使い方 — EVOLPE</title>
+<meta name="description" content="EVOLPE の使い方。プロジェクトの作り方、ページのつなぎ方、スライドの編集、部品、AI への頼み方、拡張、発表のしかたを、画面で説明します。">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap">
+<style>
+  /* ---- 色(ライト / ダーク)。index.html と同じ ---- */
+  :root {
+    --bg: #f8f8f4; --panel: #ffffff; --ink: #231815; --muted: #6a675f; --line: #e3e1d8;
+    --leaf: #3f8f5a; --leaf-soft: #e6f2e9; --leaf-ink: #ffffff; --shadow: 0 1px 2px rgba(35,24,21,.06), 0 8px 24px rgba(35,24,21,.06);
+    --mark: #e8590c; /* キャプチャの番号の色 */
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14140f; --panel: #1d1d17; --ink: #ecebe4; --muted: #a3a197; --line: #34332b;
+      --leaf: #6cc28a; --leaf-soft: #1f3326; --leaf-ink: #10170f; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14140f; --panel: #1d1d17; --ink: #ecebe4; --muted: #a3a197; --line: #34332b;
+    --leaf: #6cc28a; --leaf-soft: #1f3326; --leaf-ink: #10170f; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.8;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+  /* ロゴ: 文字は文字の色、芽の P は緑(index.html と同じ) */
+  .logo { display: inline-block; position: relative; aspect-ratio: 337.38 / 60.82; }
+  .logo::before, .logo::after { content: ""; position: absolute; inset: 0; }
+  .logo::before { background: currentColor; -webkit-mask: url(logo-text.svg) no-repeat center / contain; mask: url(logo-text.svg) no-repeat center / contain; }
+  .logo::after { background: var(--leaf); -webkit-mask: url(logo-sprout.svg) no-repeat center / contain; mask: url(logo-sprout.svg) no-repeat center / contain; }
+
+  /* ---- 上のバー ---- */
+  header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
+  header .logo { height: 16px; }
+  header nav { margin-left: auto; display: flex; gap: 22px; font-size: 14px; }
+  header nav a { text-decoration: none; color: var(--muted); }
+  header nav a:hover, header nav a[aria-current] { color: var(--ink); }
+
+  /* ---- はじめ ---- */
+  .intro { padding: 56px 0 24px; }
+  .eyebrow { font: 700 13px/1 "Montserrat", "Helvetica Neue", Arial, sans-serif; letter-spacing: .14em; color: var(--leaf); }
+  h1 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.4; margin: 12px 0 12px; }
+  .intro p { color: var(--muted); margin: 0; max-width: 680px; }
+
+  /* ---- 目次と本文 ---- */
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding: 24px 0 80px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; gap: 8px; } }
+  .toc { position: sticky; top: 84px; align-self: start; font-size: 14px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+  .toc li { counter-increment: t; }
+  .toc a { display: flex; gap: 10px; padding: 6px 10px; border-radius: 8px; text-decoration: none; color: var(--muted); }
+  .toc a::before { content: counter(t); min-width: 1.4em; font: 700 12px/1.9 "Montserrat", sans-serif; color: var(--leaf); }
+  .toc a:hover { background: var(--leaf-soft); color: var(--ink); }
+  @media (max-width: 900px) {
+    .toc { position: static; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+    .toc ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  }
+
+  section { padding: 8px 0 40px; border-bottom: 1px solid var(--line); margin-bottom: 40px; }
+  section:last-child { border-bottom: 0; }
+  h2 { font-size: clamp(22px, 3vw, 28px); line-height: 1.45; margin: 0 0 8px; display: flex; align-items: baseline; gap: 12px; }
+  h2 .no { font: 700 15px/1 "Montserrat", sans-serif; color: var(--leaf); letter-spacing: .08em; }
+  h3 { font-size: 18px; margin: 32px 0 8px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+
+  /* キャプチャ: 押すと大きな画像を開く */
+  figure { margin: 0 0 18px; }
+  figure a { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--panel); }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  /* キャプチャの番号と同じ丸 */
+  .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--mark); color: #fff;
+    font: 700 12px/1 system-ui, sans-serif; flex: none; transform: translateY(-1px); }
+  ol.marks { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 10px; }
+  ol.marks li { display: flex; gap: 12px; align-items: baseline; }
+  ol.marks b { font-weight: 700; }
+
+  ul.plain { margin: 8px 0 0; padding-left: 1.2em; }
+  ul.plain li { margin: 4px 0; }
+  .note { background: var(--leaf-soft); border-radius: 12px; padding: 14px 18px; margin: 18px 0 0; font-size: 15px; }
+  .say { display: inline-block; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1px 8px; font-size: 14px; }
+  kbd { font: 600 13px/1 ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 3px 6px; background: var(--panel); white-space: nowrap; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 0; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; }
+  td:first-child { white-space: nowrap; }
+  @media (max-width: 600px) { td:first-child { white-space: normal; } }
+
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--muted); font-size: 13px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+  footer .logo { height: 12px; color: var(--ink); }
+  footer nav { display: flex; gap: 18px; margin-left: auto; }
+  footer a { text-decoration: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="index.html" aria-label="EVOLPE のホームページ"><span class="logo" role="img" aria-label="EVOLPE"></span></a>
+    <nav>
+      <a href="index.html">ホーム</a>
+      <a href="guide.html" aria-current="page">使い方</a>
+      <a href="index.html#download">ダウンロード</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <span class="eyebrow">GUIDE</span>
+    <h1>EVOLPE の使い方</h1>
+    <p>プレゼンを作って、発表するまでを、画面の順に説明します。画面の中の <span class="n">1</span> などの番号と、説明の番号が対応しています。<kbd>⌘</kbd> は、Windows では <kbd>Ctrl</kbd> です。</p>
+  </div>
+
+  <div class="layout">
+    <nav class="toc" aria-label="目次">
+      <ol>
+        <li><a href="#start">起動と終了</a></li>
+        <li><a href="#project">プロジェクトを作る</a></li>
+        <li><a href="#overview">全体画面</a></li>
+        <li><a href="#page">ページを作る・つなぐ</a></li>
+        <li><a href="#branch">分かれ道を作る</a></li>
+        <li><a href="#editor">スライド編集画面</a></li>
+        <li><a href="#parts">部品を置く</a></li>
+        <li><a href="#edit">部品を編集する</a></li>
+        <li><a href="#ai">AI に頼む</a></li>
+        <li><a href="#extensions">拡張</a></li>
+        <li><a href="#present">発表する</a></li>
+        <li><a href="#save">保存とやり直し</a></li>
+        <li><a href="#keys">ショートカット</a></li>
+        <li><a href="#help">困ったとき</a></li>
+      </ol>
+    </nav>
+
+    <div>
+      <!-- 1 -->
+      <section id="start">
+        <h2><span class="no">01</span>起動と終了</h2>
+        <p class="lead">アプリを開くと、お使いのブラウザで EVOLPE が開きます。</p>
+        <ul class="plain">
+          <li><b>Mac</b>: <code>EVOLPE.app</code> をダブルクリックします</li>
+          <li><b>Windows</b>: <code>EVOLPE</code> フォルダの中の <code>EVOLPE.vbs</code> をダブルクリックします</li>
+          <li><b>終了</b>: ブラウザの EVOLPE のタブをすべて閉じると、10秒ほどで EVOLPE も自動で終わります。スタート画面の一番下の「EVOLPE を終了」でも終われます</li>
+          <li><b>保存</b>: 作ったものは自動で保存されます。保存ボタンはなく、終了する前に保存する操作もいりません(<a href="#save">保存とやり直し</a>)</li>
+        </ul>
+        <p class="note">AI が作業中にタブを閉じたときは、作業が終わってから EVOLPE が終わります。もう一度アプリを開くと、続きから使えます。</p>
+      </section>
+
+      <!-- 2 -->
+      <section id="project">
+        <h2><span class="no">02</span>プロジェクトを作る</h2>
+        <p class="lead">1つのプレゼンが、1つの「プロジェクト」です。パソコンの中に、1つのフォルダとして保存されます。</p>
+        <figure><a href="guide/home.jpg"><img src="guide/home.jpg" alt="スタート画面" loading="lazy"></a><figcaption>スタート画面</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span><b>名前</b>: プレゼンの名前を入れます</span></li>
+          <li><span class="n">2</span><span><b>保存する場所</b>: 最初は「書類 › EVOLPE」です。「変更…」で変えられます</span></li>
+          <li><span class="n">3</span><span><b>作成</b>: 押すと、保存する場所に名前のフォルダができて、プロジェクトが開きます</span></li>
+          <li><span class="n">4</span><span><b>最近のプロジェクト</b>: 前に作ったものを開きます。一覧にないものは「ほかのプロジェクトのフォルダを開く…」から</span></li>
+        </ol>
+      </section>
+
+      <!-- 3 -->
+      <section id="overview">
+        <h2><span class="no">03</span>全体画面</h2>
+        <p class="lead">プロジェクトを開くと、まず全体画面が出ます。ここで、話の流れ(ページのつながり)を組み立てます。</p>
+        <figure><a href="guide/overview.jpg"><img src="guide/overview.jpg" alt="プロジェクトを作った直後の全体画面" loading="lazy"></a><figcaption>プロジェクトを作った直後の全体画面</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span><b>＋ ページ追加</b>: ページを足します(背景をダブルクリックしても足せます)</span></li>
+          <li><span class="n">2</span><span><b>▶ 発表</b>: 選んでいるページから発表します</span></li>
+          <li><span class="n">3</span><span><b>拡張</b>: あとから足した機能のオン・オフ(<a href="#extensions">拡張</a>)</span></li>
+          <li><span class="n">4</span><span><b>プロジェクト名</b>: 押すと、プロジェクトを閉じてスタート画面に戻ります</span></li>
+          <li><span class="n">5</span><span><b>？</b>: 操作のしかたを見られます</span></li>
+        </ol>
+        <p><b>✦ アシスタント</b>: 全体画面の右にチャットを開きます。全体画面では、プロジェクト全体に効くことを頼めます。</p>
+        <ul>
+          <li><b>構成支援</b>: テーマを決める、今までのスライドをテーマの配置に合わせる、ページを矢印でつなぐ、配置を整える。1枚ずつのスライドの中身は変えません。例 <span class="say">テーマを当てて、全部のスライドをその配置に合わせて</span></li>
+          <li><b>部品作成支援</b>: 全体画面のボタン(ページ構成を作るなど)・テーマ・ページ番号などの飾りを、拡張として作ります。オン・オフは拡張の一覧で行います。例 <span class="say">右下にページ番号を入れて</span></li>
+        </ul>
+        <p><b>＋ プロジェクトから</b>(＋ ページ追加の横): 別のプロジェクトのページ・矢印・画像を、まとめて取り込みます。今のページの右に置かれるので、自分のページから矢印でつなげば、2つのプレゼンを分岐で1つにできます(<kbd>⌘Z</kbd> で戻せます)。</p>
+      </section>
+
+      <!-- 4 -->
+      <section id="page">
+        <h2><span class="no">04</span>ページを作る・つなぐ</h2>
+        <p class="lead">ページは、話のまとまりです。1つのページに、何枚でもスライドを入れられます。</p>
+        <figure><a href="guide/page.jpg"><img src="guide/page.jpg" alt="ページを1つ足したところ" loading="lazy"></a><figcaption>ページを1つ足したところ</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span><b>ページ</b>: 最初のページには「▶ 開始」が付きます。発表はここから始まります。ダブルクリックで中(スライド編集画面)を開きます</span></li>
+          <li><span class="n">2</span><span><b>名前</b>: ページを選んで <kbd>Enter</kbd> で書き換えます。表紙のスライドのタイトルも、ページの名前になります</span></li>
+          <li><span class="n">3</span><span><b>●</b>: ここからドラッグして、ほかのページとつなぎます</span></li>
+        </ol>
+        <h3>ページをつなぐ</h3>
+        <figure><a href="guide/connect.jpg"><img src="guide/connect.jpg" alt="● をドラッグして、ページをつないでいるところ" loading="lazy"></a><figcaption>● をドラッグして、ページをつないでいるところ</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span>前のページの <b>●</b> を押したまま</span></li>
+          <li><span class="n">2</span><span>次のページまで動かして離すと、<b>矢印</b>でつながります。発表は、矢印の順に進みます</span></li>
+        </ol>
+      </section>
+
+      <!-- 5 -->
+      <section id="branch">
+        <h2><span class="no">05</span>分かれ道を作る</h2>
+        <p class="lead">1つのページから2つ以上のページへ矢印を出すと、分かれ道になります。発表中に、聞き手の反応や質問に合わせて、進む道をその場で選べます。</p>
+        <figure><a href="guide/branch.jpg"><img src="guide/branch.jpg" alt="「3つの特長」から「育てる」と「AI」の2つの道に分かれ、「まとめ」で合流する" loading="lazy"></a><figcaption>「3つの特長」から2つの道に分かれ、「まとめ」で合流する</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span><b>分かれるページ</b>: ここから2本の矢印が出ています</span></li>
+          <li><span class="n">2</span><span><b>分かれ道の名前</b>: 矢印をダブルクリックすると付けられます。発表のとき、選ぶカードに出ます</span></li>
+          <li><span class="n">3</span><span>もう1つの道の名前</span></li>
+        </ol>
+        <h3>そのほかの操作</h3>
+        <table>
+          <tr><th>操作</th><th>すること</th></tr>
+          <tr><td>ページをドラッグ</td><td>動かす</td></tr>
+          <tr><td>背景をドラッグ / <kbd>⌘A</kbd></td><td>範囲で選ぶ / 全部選ぶ</td></tr>
+          <tr><td><kbd>Delete</kbd></td><td>選んだページ・矢印を消す</td></tr>
+          <tr><td><kbd>⌘C</kbd> <kbd>⌘X</kbd> <kbd>⌘V</kbd></td><td>ページのコピー・切り取り・貼り付け(別のプロジェクトを開いて貼ると、画像・動画も写ります)</td></tr>
+          <tr><td>2本指 / スペース + ドラッグ</td><td>表示を動かす</td></tr>
+          <tr><td><kbd>⌘+</kbd> <kbd>⌘−</kbd> / <kbd>⌘0</kbd></td><td>拡大・縮小 / 全体を表示</td></tr>
+        </table>
+      </section>
+
+      <!-- 6 -->
+      <section id="editor">
+        <h2><span class="no">06</span>スライド編集画面</h2>
+        <p class="lead">全体画面でページをダブルクリックすると、スライド編集画面に入ります。ここで、ページの中のスライドを作ります。</p>
+        <figure><a href="guide/editor.jpg"><img src="guide/editor.jpg" alt="スライド編集画面" loading="lazy"></a><figcaption>スライド編集画面</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span><b>スライドの一覧</b>: 1枚目は表紙です。ドラッグで並べ替えられます。一覧を押してから <kbd>⌘C</kbd> / <kbd>⌘V</kbd> でスライドごとコピーできます</span></li>
+          <li><span class="n">2</span><span><b>スライド</b>: ここに部品を置いて、編集します</span></li>
+          <li><span class="n">3</span><span><b>上のバー</b>: 「＋ スライド追加」「スライドを削除」「▶ アニメーションを確認」「テーマ」(プロジェクト全体のフォントと色)</span></li>
+          <li><span class="n">4</span><span><b>アシスタント・部品</b>: AI に頼む画面と、部品の一覧を切り替えます</span></li>
+          <li><span class="n">5</span><span><b>← 全体に戻る</b>: 全体画面に戻ります</span></li>
+        </ol>
+        <p class="note">表紙(1枚目)と、分かれ道で自動で作られる「選択肢スライド」は消せません。</p>
+      </section>
+
+      <!-- 7 -->
+      <section id="parts">
+        <h2><span class="no">07</span>部品を置く</h2>
+        <p class="lead">スライドに置けるものは、文字・図形・画像・動画・表など、すべて「部品」です。右の「部品」タブから置きます。</p>
+        <figure><a href="guide/parts.jpg"><img src="guide/parts.jpg" alt="部品のタブ" loading="lazy"></a><figcaption>部品のタブ</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span><b>部品を探す</b>: 名前で探せます</span></li>
+          <li><span class="n">2</span><span><b>追加</b>: 画像・動画のアップロード、テキスト、表、AI で作成</span></li>
+          <li><span class="n">3</span><span><b>ライブラリ</b>: 最初からある部品(矢印・吹き出し・円・線・四角など)。拡張がオンなら、作った部品も並びます</span></li>
+        </ol>
+        <ul class="plain">
+          <li>カードを押すか、スライドへドラッグすると置けます</li>
+          <li>画像・動画は、パソコンのファイルをスライドへドラッグするか、コピーして <kbd>⌘V</kbd> でも置けます</li>
+          <li>カードの「…」で、名前を変える・消す・新しい版へ切り替える、ができます</li>
+        </ul>
+      </section>
+
+      <!-- 8 -->
+      <section id="edit">
+        <h2><span class="no">08</span>部品を編集する</h2>
+        <p class="lead">部品を押して選ぶと、スライドの上に設定欄が出ます。</p>
+        <figure><a href="guide/select.jpg"><img src="guide/select.jpg" alt="部品を選んで、設定欄が出たところ" loading="lazy"></a><figcaption>部品を選んで、設定欄が出たところ</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span><b>設定欄</b>: 塗り・線、文字(フォント・大きさ・色・揃え・行間)、回転、整列、重なり順、アニメーション、複製・削除</span></li>
+          <li><span class="n">2</span><span><b>選んだ部品</b>: ドラッグで動かし、まわりのつまみで大きさ・回転を変えます(<kbd>Shift</kbd> で縦横の比を保つ)。ほかの部品やスライドの端・中央にぴたっと吸い付きます</span></li>
+        </ol>
+        <h3>文字を書く</h3>
+        <figure><a href="guide/text.jpg"><img src="guide/text.jpg" alt="タイトルをダブルクリックして、文字を書いているところ" loading="lazy"></a><figcaption>タイトルをダブルクリックして、文字を書いているところ</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span>部品をダブルクリック(または選んで <kbd>Enter</kbd>)すると、文字を書けます。<kbd>⌘B</kbd> <kbd>⌘I</kbd> <kbd>⌘U</kbd> で太字・斜体・下線。<kbd>Esc</kbd> で書き終わります</span></li>
+        </ol>
+        <h3>アニメーション</h3>
+        <p>設定欄の「アニメーション」で、表示・フェード・ワイプを選びます。発表中は、クリックするたびに順番どおりに部品が出てきます。上のバーの「▶ アニメーションを確認」で、その場で動きを確かめられます。</p>
+      </section>
+
+      <!-- 9 -->
+      <section id="ai">
+        <h2><span class="no">09</span>AI に頼む</h2>
+        <p class="lead">右の「アシスタント」タブで、AI に頼めます。AI は、スライドを作る係と、機能を作る係の2人です。</p>
+        <figure><a href="guide/ai-slides.jpg"><img src="guide/ai-slides.jpg" alt="スライド作成支援に頼んで、スライドが3枚できたところ" loading="lazy"></a><figcaption>スライド作成支援に頼んで、スライドが3枚できたところ</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span><b>係を選ぶ</b>: 「スライド作成支援」(スライドの中身を作る・直す)か、「部品作成支援」(部品・テーマ・機能を作る)</span></li>
+          <li><span class="n">2</span><span><b>会話</b>: 頼んだことと、AI がしたことが出ます</span></li>
+          <li><span class="n">3</span><span><b>頼む文</b>: 例 <span class="say">このスライドの要点を3つの箇条書きにして</span> <span class="say">研究の流れを図にして</span></span></li>
+          <li><span class="n">4</span><span><b>送信</b>: <kbd>Enter</kbd> でも送れます(<kbd>Shift</kbd> + <kbd>Enter</kbd> で改行)。作業中は「停止」になります</span></li>
+        </ol>
+        <p>調べ物もできます。AI がネットで検索し、ページの中身まで読みたいときは、チャットに「このページを読んでもよいですか?」と URL が出ます。「許可」を押したときだけ読みます。例 <span class="say">この分野の最近の論文を調べて、要点を1枚にまとめて</span></p>
+        <p>見た目を見てほしいときは、そう頼みます。AI がスライドを画像にして見て、はみ出し・重なり・読みにくさなどを伝えます(頼んだときだけ見ます。アプリの画面を開いたままにしてください)。例 <span class="say">このスライドを見て、見やすさの意見をちょうだい</span> <span class="say">見た目を確かめて、はみ出していたら直して</span></p>
+        <h3>欲しい機能を作ってもらう</h3>
+        <figure><a href="guide/ai-parts.jpg"><img src="guide/ai-parts.jpg" alt="部品作成支援にテーマを頼み、拡張をオンにしてテーマを当てたところ" loading="lazy"></a><figcaption>部品作成支援にテーマを頼み、拡張をオンにしてテーマを当てたところ</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span><b>部品作成支援</b>に頼みます。例 <span class="say">落ち着いた緑と明朝体のテーマを作って</span> <span class="say">星形の部品を作って</span> <span class="say">白紙のスライドを足すボタンがほしい</span></span></li>
+          <li><span class="n">2</span><span>作られたものは「拡張」に入ります。<b>拡張のスイッチ</b>をオンにすると使えます</span></li>
+          <li><span class="n">3</span><span>テーマなら、<b>テーマ</b>で選ぶと、スライド全体の見た目が変わります</span></li>
+        </ol>
+        <p class="note">AI には、あなたのパソコンの <a href="https://code.claude.com/docs/en/setup">Claude Code</a> を使います。入れてログインしておいてください。AI を使わなければ、なくても動きます。</p>
+      </section>
+
+      <!-- 10 -->
+      <section id="extensions">
+        <h2><span class="no">10</span>拡張</h2>
+        <p class="lead">AI やあなたが足した部品・テーマ・機能は、「拡張」として本体とは別に保存されます。上のバーの「拡張」スイッチの右の「▾」で、一覧を開きます。</p>
+        <figure><a href="guide/extensions.jpg"><img src="guide/extensions.jpg" alt="拡張の一覧" loading="lazy"></a><figcaption>拡張の一覧</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span><b>チェック</b>: 拡張ごとにオン・オフします</span></li>
+          <li><span class="n">2</span><span><b>書き出す…</b>: 拡張を1つのファイル(<code>.evolpe-ext.json</code>)に保存して、人に渡せます</span></li>
+          <li><span class="n">3</span><span><b>消す</b>: すぐには消えず、拡張の置き場所の <code>.trash</code> に移るので、あとで戻せます</span></li>
+          <li><span class="n">4</span><span><b>取り込む…</b>: 人からもらったファイルを選ぶと、使えるようになります</span></li>
+          <li><span class="n">5</span><span><b>AI で拡張を作る</b>: 部品作成支援に頼みます</span></li>
+        </ol>
+        <p class="note">起動したときは、いつも拡張なし(本体だけ)で動きます。拡張で困ったことが起きても、スイッチをオフにすれば本体だけに戻ります。</p>
+      </section>
+
+      <!-- 11 -->
+      <section id="present">
+        <h2><span class="no">11</span>発表する</h2>
+        <p class="lead">上のバーの「▶ 発表」で始めます。全体画面で選んでいるページから始まります。</p>
+        <figure><a href="guide/present.jpg"><img src="guide/present.jpg" alt="発表中の画面" loading="lazy"></a><figcaption>発表中の画面</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span><b>下のバー</b>: 「← 戻る」、今何枚目か、「終了 (Esc)」。マウスを動かすと出ます</span></li>
+        </ol>
+        <table>
+          <tr><th>操作</th><th>すること</th></tr>
+          <tr><td><kbd>→</kbd> <kbd>Space</kbd> <kbd>Enter</kbd> / クリック</td><td>次へ(アニメーションがあれば、次の部品を出す)</td></tr>
+          <tr><td><kbd>←</kbd> <kbd>Backspace</kbd></td><td>前へ(アニメーションは1つ戻す)</td></tr>
+          <tr><td>動画をクリック</td><td>再生・一時停止</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>発表を終える</td></tr>
+        </table>
+        <h3>分かれ道を選ぶ</h3>
+        <figure><a href="guide/choice.jpg"><img src="guide/choice.jpg" alt="選択肢スライド" loading="lazy"></a><figcaption>分かれ道のあるページの最後に出る、選択肢スライド</figcaption></figure>
+        <ol class="marks">
+          <li><span class="n">1</span><span>進みたい道を押すか、番号のキー(<kbd>1</kbd>〜<kbd>9</kbd>)を押します</span></li>
+          <li><span class="n">2</span><span>大きく出るのは進み先のページの名前、その下の小さい文字は分かれ道の名前です</span></li>
+        </ol>
+      </section>
+
+      <!-- 12 -->
+      <section id="save">
+        <h2><span class="no">12</span>保存とやり直し</h2>
+        <ul class="plain">
+          <li><b>保存</b>: 自動で保存されます。保存ボタンはありません。右上の「● 自動保存」が、保存の状態です</li>
+          <li><b>保存される場所</b>: 作ったときに選んだ場所の、プロジェクトのフォルダの中です</li>
+          <li><b>やり直し</b>: <kbd>⌘Z</kbd> で戻る、<kbd>⌘⇧Z</kbd> で進む。全体画面でもスライド編集画面でも使えます</li>
+        </ul>
+      </section>
+
+      <!-- 13 -->
+      <section id="keys">
+        <h2><span class="no">13</span>ショートカット</h2>
+        <h3>スライド編集画面</h3>
+        <table>
+          <tr><th>キー</th><th>すること</th></tr>
+          <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>前・次のスライドへ</td></tr>
+          <tr><td><kbd>⌘↑</kbd> <kbd>⌘↓</kbd></td><td>スライドの並べ替え</td></tr>
+          <tr><td><kbd>⌘C</kbd> <kbd>⌘X</kbd> <kbd>⌘V</kbd> / <kbd>⌘D</kbd>(スライドの一覧を押したあと)</td><td>スライドのコピー・切り取り・貼り付け / 複製(別のページ・別のプロジェクトにも貼れる)</td></tr>
+          <tr><td>矢印キー(<kbd>Shift</kbd> で大きく)</td><td>部品を少し動かす</td></tr>
+          <tr><td><kbd>Enter</kbd> / <kbd>Esc</kbd></td><td>文字を書く / 書き終わる・選択を外す</td></tr>
+          <tr><td><kbd>⌘C</kbd> <kbd>⌘X</kbd> <kbd>⌘V</kbd> / <kbd>⌘D</kbd></td><td>コピー・切り取り・貼り付け / 複製</td></tr>
+          <tr><td><kbd>⌘G</kbd> / <kbd>⌘⇧G</kbd></td><td>グループ化 / 解除</td></tr>
+          <tr><td><kbd>⌘]</kbd> <kbd>⌘[</kbd> / <kbd>⌘⇧]</kbd> <kbd>⌘⇧[</kbd></td><td>前へ・後ろへ / 最前面・最背面</td></tr>
+          <tr><td><kbd>Delete</kbd></td><td>部品を消す</td></tr>
+          <tr><td><kbd>⌘+</kbd> <kbd>⌘−</kbd> / <kbd>⌘0</kbd></td><td>拡大・縮小 / 画面に合わせる</td></tr>
+        </table>
+        <p>アプリの中でも、上のバーの「？」で操作のしかたを見られます。</p>
+      </section>
+
+      <!-- 14 -->
+      <section id="help">
+        <h2><span class="no">14</span>困ったとき</h2>
+        <table>
+          <tr><th>こんなとき</th><th>こうする</th></tr>
+          <tr><td>「Claude Code が見つかりません」と出る</td><td>Claude Code を入れて、ターミナルで <code>claude</code> を動かしてログインしてから、「再確認」を押します</td></tr>
+          <tr><td>拡張を入れてから動きがおかしい</td><td>上のバーの「拡張」スイッチをオフにすると、本体だけに戻ります</td></tr>
+          <tr><td>新しい版にしたのに画面が前のまま</td><td>古い EVOLPE がまだ動いています。EVOLPE のタブをすべて閉じて10秒ほど待つか、スタート画面の「EVOLPE を終了」で止めてから、開き直します</td></tr>
+          <tr><td>不具合を見つけた・要望がある</td><td><a data-repo-path="issues" href="#">GitHub の Issues</a> で知らせてください</td></tr>
+        </table>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo" role="img" aria-label="EVOLPE"></span>
+    <span>© 2026 Daichi Haraguchi</span>
+    <nav>
+      <a href="index.html">ホーム</a>
+      <a data-repo="" href="#">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // 配布用リポジトリ(index.html と同じ)
+  const REPO = 'DaichiHaraguchi/evolpe';
+  const base = `https://github.com/${REPO}`;
+  for (const a of document.querySelectorAll('[data-repo]')) a.href = base;
+  for (const a of document.querySelectorAll('[data-repo-path]')) a.href = `${base}/${a.dataset.repoPath}`;
+</script>
+</body>
+</html>
