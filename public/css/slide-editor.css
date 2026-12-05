@@ -1,0 +1,232 @@
+/* スライド編集画面: 左にスライド一覧、中央に編集中のスライド */
+#sedit { position: fixed; inset: 48px 0 0 0; z-index: 20; background: var(--bg);
+  display: grid; grid-template-columns: 220px 1fr 340px; grid-template-rows: 48px minmax(0, 1fr); }
+#sedit[hidden] { display: none; }
+/* スライド編集中は、全体画面用のボタンを隠す */
+body.in-slide #add, body.in-slide #importProj, body.in-slide #helpBtn, body.in-slide #help, body.in-slide #zoombar, body.in-slide #barExt { display: none; }
+.ext-slot { display: inline-flex; gap: 8px; align-items: center; }
+.ext-slot:empty { display: none; }
+body.in-slide #status { margin-left: auto; }
+
+#sbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 0 16px;
+  background: var(--panel); border-bottom: 1px solid var(--border); }
+#sbar button { padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--node); color: var(--text); cursor: pointer; white-space: nowrap; }
+#sbar button:hover:not(:disabled) { border-color: var(--accent); }
+#themeBox { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+#themeSel { font: inherit; font-size: 12px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--node); color: var(--text); }
+#sbar button:disabled { opacity: .45; cursor: default; }
+#sName { font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 左: スライド一覧 */
+#sList { overflow: auto; padding: 12px 12px 40px 6px; border-right: 1px solid var(--border); background: var(--panel); }
+.sitem { display: flex; gap: 6px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+.sitem .num { width: 18px; flex: none; text-align: right; font-size: 12px; color: var(--muted); padding-top: 2px; }
+.sitem .sbox { flex: 1; min-width: 0; }
+.sthumb { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden;
+  border: 1px solid var(--border); }
+.sitem:hover .sthumb { border-color: var(--muted); }
+.sitem.cur .sthumb { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.sitem.cur .num { color: var(--accent); font-weight: 700; }
+/* 一覧を押したあと(Backspace / Delete でスライドを消せる状態)と、複数選んでいるスライド */
+#sList.focused { box-shadow: inset 0 0 0 2px var(--accent); }
+.sitem.picked .sthumb { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+.sitem.picked .num { color: var(--accent); }
+.scap { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* 中央: 編集中のスライド(--z = 1 で画面に収まる最大の 16:9。拡大したらスクロールで見る) */
+#sStageWrap { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+#sStage { position: relative; flex: 1; min-height: 0; overflow: auto; container-type: size; display: flex; flex-direction: column;
+  align-items: safe center; justify-content: safe center; gap: 12px; padding: 24px; }
+#sCanvas { --z: 1; position: relative; flex: none; aspect-ratio: 16 / 9;
+  width: calc(min(100cqw - 48px, (100cqh - 84px) * 16 / 9) * var(--z));
+  border-radius: 6px; box-shadow: 0 2px 16px rgba(0,0,0,.14); }
+#sCanvas > .sl { border-radius: 6px; }
+#sNote { margin: 0; min-height: 1.4em; font-size: 12px; color: var(--muted); }
+.zoomctl { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: flex; gap: 4px; padding: 4px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.zoomctl button { min-width: 32px; padding: 5px 9px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--text); cursor: pointer; font: inherit; }
+.zoomctl button:hover { background: var(--bg); }
+#sZoomPct { min-width: 56px; font-variant-numeric: tabular-nums; }
+
+/* 右: アシスタントとのチャット */
+#chat { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--border); background: var(--panel); }
+#chatHead { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px;
+  border-bottom: 1px solid var(--border); font-weight: 700; }
+#chatHead button { font-size: 12px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--node); color: var(--text); cursor: pointer; }
+#chatLog { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+#chatModelBox { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+#chatModel { font: inherit; font-size: 12px; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--border); background: var(--node); color: var(--text); }
+#chatLog .empty { color: var(--muted); font-size: 12px; line-height: 1.6; white-space: pre-line; }
+#chatLog .empty b { display: block; color: var(--text); font-size: 13px; margin-bottom: 4px; }
+/* アシスタントの役割の切り替え(スライド作成支援 / 部品作成支援) */
+#chatRole { display: flex; margin: 10px 12px 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+#chatRole button { flex: 1; padding: 7px 6px; font: inherit; font-size: 12px; border: 0; background: var(--node); color: var(--muted); cursor: pointer; }
+#chatRole button + button { border-left: 1px solid var(--border); }
+#chatRole button.on { background: var(--accent); color: #fff; font-weight: 700; }
+#chatRole button[data-role="builder"].on { background: #8e4ec6; }
+.msg { max-width: 92%; padding: 8px 11px; border-radius: 10px; font-size: 13px; line-height: 1.55;
+  white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 3px; }
+.msg.assistant { align-self: flex-start; background: var(--bg); border-bottom-left-radius: 3px; }
+.msg.tool { align-self: flex-start; padding: 2px 4px; font-size: 12px; color: var(--muted); }
+.msg.tool::before { content: "・ "; color: var(--muted); }
+.msg.done { align-self: flex-start; padding: 2px 4px; font-size: 12px; color: #22a06b; font-weight: 700; }
+.msg.done::before { content: "✓ "; }
+/* 返事を待っている間の点々(終わるまで出す) */
+.msg.waiting { align-self: flex-start; display: inline-flex; gap: 4px; padding: 10px 12px; background: var(--bg); border-bottom-left-radius: 3px; }
+.msg.waiting i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: bdWait 1.2s infinite ease-in-out; }
+.msg.waiting i:nth-child(2) { animation-delay: .2s; }
+.msg.waiting i:nth-child(3) { animation-delay: .4s; }
+@keyframes bdWait { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.msg.approval { align-self: stretch; max-width: none; background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.msg.approval .approval-url { margin-top: 4px; font-size: 12px; overflow-wrap: anywhere; color: var(--accent); }
+.msg.approval .approval-why { font-size: 11px; color: var(--muted); }
+.msg.approval .approval-row { display: flex; gap: 6px; margin-top: 6px; }
+.msg.approval .approval-row button { font: inherit; font-size: 12px; padding: 3px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; }
+.msg.approval .approval-row button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.msg.warn { align-self: stretch; max-width: none; white-space: pre-wrap; background: color-mix(in srgb, #e5a50a 16%, transparent); border: 1px solid color-mix(in srgb, #e5a50a 45%, transparent); }
+.msg.warn button { display: block; margin-top: 6px; font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; }
+.msg.error { align-self: stretch; max-width: none; background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger); font-size: 12px; }
+#chatForm { border-top: 1px solid var(--border); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+#chatInput { width: 100%; resize: none; font: inherit; font-size: 13px; padding: 8px 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text); outline: none; }
+#chatInput:focus { border-color: var(--accent); }
+.chatRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#chatState { font-size: 12px; color: var(--muted); }
+#chatSend { padding: 6px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent);
+  color: #fff; cursor: pointer; }
+#chatSend.stop { background: var(--node); color: var(--danger); border-color: var(--danger); }
+#chatSend:disabled { opacity: .5; cursor: default; }
+
+/* Claude Code の状態(使えるか・ログインしているか) */
+#agentStatus { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.5;
+  color: var(--muted); border-bottom: 1px solid var(--border); }
+#agentStatus span { flex: 1; overflow-wrap: anywhere; }
+#agentStatus.ok span::before { content: "✓ "; color: #22a06b; }
+#agentStatus.warn { color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, transparent); }
+#agentStatus.warn span::before { content: "⚠ "; }
+#agentStatus a { color: inherit; }
+#agentStatus code { font-size: 11px; padding: 0 4px; border-radius: 4px; background: var(--bg); }
+#agentRecheck { flex: none; font-size: 11px; padding: 2px 8px; border-radius: 6px; border: 1px solid currentColor;
+  background: transparent; color: inherit; cursor: pointer; }
+
+/* 並べ替え: ドラッグ中のスライドは薄く、入る位置に線を出す */
+.sitem { position: relative; }
+.sitem[draggable="true"] { cursor: grab; }
+.sitem.dragging { opacity: .35; }
+.sitem.drop-before::before, .sitem.drop-after::after { content: ""; position: absolute; left: 24px; right: 0;
+  height: 3px; border-radius: 2px; background: var(--accent); }
+.sitem.drop-before::before { top: -2px; }
+.sitem.drop-after::after { bottom: -2px; }
+
+/* ---- 部品の選択・つまみ ---- */
+.sel-layer { position: absolute; inset: 0; pointer-events: none; }
+.selbox { position: absolute; outline: 1.5px solid var(--accent); transform-origin: 50% 50%; }
+.selbox.editing { outline-style: dashed; }
+/* アニメーションの番号の印(編集画面だけ) */
+#sCanvas .bd-el[data-anim-badge]::after { content: attr(data-anim-badge); position: absolute; left: -9px; top: -9px; min-width: 16px; height: 16px;
+  padding: 0 3px; box-sizing: border-box; border-radius: 8px; background: #8e4ec6; color: #fff; font: 700 10px/16px system-ui, sans-serif; text-align: center; pointer-events: none; z-index: 2; }
+/* ドラッグ中のガイド線(吸い付いた線) */
+.guide { position: absolute; background: #e8467c; pointer-events: none; }
+.guide.gv { top: 0; bottom: 0; width: 1px; margin-left: -.5px; }
+.guide.gh { left: 0; right: 0; height: 1px; margin-top: -.5px; }
+.handle { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; background: #fff;
+  border: 1.5px solid var(--accent); border-radius: 2px; pointer-events: auto; }
+.h-nw { left: 0; top: 0; cursor: nwse-resize; } .h-n { left: 50%; top: 0; cursor: ns-resize; }
+.h-ne { left: 100%; top: 0; cursor: nesw-resize; } .h-e { left: 100%; top: 50%; cursor: ew-resize; }
+.h-se { left: 100%; top: 100%; cursor: nwse-resize; } .h-s { left: 50%; top: 100%; cursor: ns-resize; }
+.h-sw { left: 0; top: 100%; cursor: nesw-resize; } .h-w { left: 0; top: 50%; cursor: ew-resize; }
+.h-rot { left: 50%; top: -26px; border-radius: 50%; cursor: grab; }
+.h-rot::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 14px; margin-left: -.75px; background: var(--accent); }
+.marquee { position: absolute; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+#sCanvas .bd-el { cursor: move; }
+#sCanvas .bd-rich[contenteditable="true"] { cursor: text; }
+/* 表: 選んでいるセル(行・列の操作の基準) */
+#sCanvas .bd-tbl .cur-cell { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+#sCanvas .bd-rich:empty::before { content: attr(data-ph); color: #b4bac4; }
+
+/* ---- 設定欄(選んだ部品の色・線・文字など) ---- */
+#sprops { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 7px 14px;
+  background: var(--panel); border-bottom: 1px solid var(--border); font-size: 12px; }
+#sprops[hidden] { display: none; }
+.pgroup { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; max-width: 100%; }
+.plabel { color: var(--muted); }
+.pnum { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); white-space: nowrap; }
+#sprops button, #sprops select, #sprops input { font: inherit; font-size: 12px; padding: 3px 7px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--node); color: var(--text); }
+#sprops input[type="number"] { width: 58px; }
+#sprops button { cursor: pointer; }
+#sprops button:hover { border-color: var(--accent); }
+.swatch-btn { padding: 3px !important; line-height: 0; }
+.swatch { display: inline-block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0,0,0,.15); }
+.swatch.none { background: linear-gradient(135deg, #fff 45%, var(--danger) 45% 55%, #fff 55%) !important; }
+
+/* 色の一覧 */
+.palette { position: fixed; z-index: 200; display: grid; grid-template-columns: repeat(6, 26px); gap: 6px; padding: 10px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+.palette .swatch { width: 26px; height: 26px; cursor: pointer; padding: 0; }
+.palette .swatch.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+.palette input[type="color"] { width: 26px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; }
+
+/* ---- 右側のタブ(アシスタント / 部品) ---- */
+#rtabs { display: flex; border-bottom: 1px solid var(--border); }
+#rtabs button { flex: 1; padding: 9px 0; border: 0; border-bottom: 2px solid transparent; background: none;
+  color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
+#rtabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+#chat.parts > :not(#rtabs):not(#partsPanel) { display: none; }
+#partsPanel { flex: 1; min-height: 0; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+#partsPanel[hidden] { display: none; }
+#partsSearch { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); outline: none; }
+#partsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.pcard { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--node); color: var(--text); cursor: grab; font: inherit; }
+.pcard:hover { border-color: var(--accent); }
+.pprev { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; }
+.pstage .ptext { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30cqw; font-weight: 700; color: var(--slide-text); }
+.pname { font-size: 11px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pbadge { position: absolute; top: 4px; right: 4px; font-size: 9px; padding: 1px 5px; border-radius: 6px; background: var(--accent); color: #fff; }
+.phint { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.5; }
+/* 調整つまみ(吹き出しのしっぽの先など) */
+.handle.adj { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; background: #f5c518; border-color: #a07800;
+  border-radius: 1px; rotate: 45deg; cursor: move; }
+#sprops input.font-input { width: 150px; }
+/* 見た目で選ぶボタン(線の矢印・線の種類・向きなど) */
+.seg { display: inline-flex; }
+#sprops .seg button { border-radius: 0; margin-left: -1px; min-width: 34px; letter-spacing: -.05em; white-space: pre; }
+#sprops .seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+#sprops .seg button:last-child { border-radius: 0 6px 6px 0; }
+#sprops .seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; position: relative; }
+/* グループ全体の外枠 */
+.selbox.groupbox { outline: 1.5px dashed var(--accent); outline-offset: 3px; }
+.phead { grid-column: 1 / -1; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 4px; display: flex; align-items: center; gap: 8px; }
+.phead-btn { margin-left: auto; font: inherit; font-weight: 400; font-size: 11px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--node); color: var(--text); cursor: pointer; }
+.phead-btn:hover { border-color: var(--accent); }
+.pbadge.new { background: #f08c00; }
+.pbadge.used { background: var(--muted); }
+/* 折りたためる見出し */
+.phead.fold { margin-top: 10px; }
+.phead-toggle { font: inherit; font-weight: 700; color: var(--muted); background: none; border: 0; padding: 2px 0; cursor: pointer; }
+.phead-toggle:hover { color: var(--text); }
+.phead-btn.danger:not(:disabled) { color: #fff; background: var(--danger); border-color: var(--danger); }
+.phead-btn:disabled { opacity: .5; cursor: default; }
+/* 選んで消している最中のカード */
+.pcard.picking::after { content: ""; position: absolute; top: 5px; left: 5px; width: 14px; height: 14px; border-radius: 4px;
+  border: 1.5px solid var(--muted); background: var(--node); }
+.pcard.picking.picked { border-color: var(--danger); }
+.pcard.picking.picked::after { content: "✓"; color: #fff; font-size: 11px; line-height: 14px; text-align: center; background: var(--danger); border-color: var(--danger); }
+.pcard.picking.locked { opacity: .45; cursor: not-allowed; }
+.pcard.picking.locked::after { display: none; }
+/* 部品のカードの「…」と、そのメニュー */
+.pmore { position: absolute; bottom: 4px; right: 4px; width: 20px; height: 18px; line-height: 14px; text-align: center; border-radius: 5px;
+  font-size: 13px; color: var(--muted); background: var(--node); border: 1px solid var(--border); cursor: pointer; }
+.pmore:hover { color: var(--text); border-color: var(--accent); }
+.pmenu { position: fixed; z-index: 50; display: flex; flex-direction: column; min-width: 180px; padding: 4px; border-radius: 8px;
+  background: var(--panel); border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+.pmenu button { text-align: left; font: inherit; font-size: 12px; padding: 6px 10px; border: 0; border-radius: 5px; background: none; color: var(--text); cursor: pointer; }
+.pmenu button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
